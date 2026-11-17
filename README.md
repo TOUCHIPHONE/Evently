@@ -136,3 +136,16 @@ php artisan about
 - تذكير قبل 24 ساعة عبر إشعارات النظام، ويمكن تشغيل الأمر `php artisan evently:send-reminders` من Windows Task Scheduler أو Cron.
 - تصدير تقارير التسجيلات بصيغة CSV أو Excel من لوحة الإدارة.
 - جلسات متعددة للورشة موجودة في لوحة الإدارة، مع تسجيل حضور كل جلسة واحتساب الأهلية للشهادة.
+
+### معالجة أخطاء الاختبارات بعد التحديث
+
+بعد سحب آخر نسخة من GitHub، حدّث اعتماديات التطوير حتى تتوفر Mockery للاختبارات:
+
+```bat
+git pull origin main
+composer update mockery/mockery --with-dependencies
+php artisan optimize:clear
+php artisan evently:send-reminders
+php artisan route:list
+php artisan test
+```
