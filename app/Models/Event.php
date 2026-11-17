@@ -9,6 +9,9 @@ class Event extends Model {
  public function sessions(){return $this->hasMany(EventSession::class)->orderBy('starts_at');}
  public function organizers(){return $this->belongsToMany(User::class,'event_organizers');}
  public function registrations(){return $this->hasMany(Registration::class);}
+ public function favorites(){return $this->hasMany(Favorite::class);}
+ public function waitlists(){return $this->hasMany(Waitlist::class);}
+ public function ratings(){return $this->hasMany(EventRating::class);}
  public function scopeVisible(Builder $q):Builder{return $q->where('status','published');}
  public function isBookable():bool {return $this->status==='published' && now()->lte($this->registration_ends_at) && now()->lt($this->starts_at);}
  public function seatsLeft():int {return max(0,$this->capacity - $this->registrations()->where('status','confirmed')->count());}

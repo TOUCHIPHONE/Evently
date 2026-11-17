@@ -14,4 +14,10 @@ class ReportController extends Controller {
    fclose($out);
   },'evently-report.csv',['Content-Type'=>'text/csv; charset=UTF-8']);
  }
+ public function exportExcel(){
+  $regs=Registration::with('event','user','attendance','certificate')->get();
+  $html='<html><meta charset="UTF-8"><table border="1"><tr><th>رقم التسجيل</th><th>الفعالية</th><th>المشارك</th><th>البريد</th><th>الحالة</th><th>الحضور</th><th>الشهادة</th></tr>';
+  foreach($regs as $reg){$html.='<tr><td>'.e($reg->id).'</td><td>'.e($reg->event->title).'</td><td>'.e($reg->user->name).'</td><td>'.e($reg->user->email).'</td><td>'.e($reg->status).'</td><td>'.$reg->attendance->count().'</td><td>'.e($reg->certificate?->number ?? '').'</td></tr>';}
+  $html.='</table></html>'; return response($html,200,['Content-Type'=>'application/vnd.ms-excel; charset=UTF-8','Content-Disposition'=>'attachment; filename="evently-report.xls"']);
+ }
 }

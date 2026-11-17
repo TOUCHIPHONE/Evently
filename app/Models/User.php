@@ -14,4 +14,7 @@ class User extends Authenticatable {
  public function organizedEvents(){return $this->belongsToMany(Event::class,'event_organizers');}
  public function registrations(){return $this->hasMany(Registration::class);}
  public function alerts(){return $this->hasMany(Notice::class);}
+ public function favorites(){return $this->hasMany(Favorite::class);}
+ public function waitlists(){return $this->hasMany(Waitlist::class);}
+ public function ratings(){return $this->hasMany(EventRating::class);}
 }

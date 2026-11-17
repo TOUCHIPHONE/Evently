@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\Event;use App\Models\Registration;use App\Models\Notice;use App\Models\AuditLog;
+use App\Models\Event;use App\Models\Registration;use App\Models\Notice;use App\Models\AuditLog;use App\Models\Waitlist;
 use Illuminate\Http\Request;use Illuminate\Support\Facades\DB;use Illuminate\Support\Facades\Crypt;use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 class RegistrationController extends Controller {
@@ -37,6 +37,8 @@ class RegistrationController extends Controller {
    if(!$event->cancellation_ends_at || now()->gt($event->cancellation_ends_at) || $fresh->attendance()->exists())
     throw ValidationException::withMessages(['registration'=>'انتهت فترة الإلغاء أو تم تسجيل الحضور.']);
    $fresh->update(['status'=>'cancelled','cancelled_at'=>now()]);
+   $next=Waitlist::where('event_id',$event->id)->where('status','waiting')->orderBy('created_at')->first();
+   if($next){$next->update(['status'=>'notified','notified_at'=>now()]);Notice::create(['user_id'=>$next->user_id,'title'=>'مقعد متاح الآن','body'=>'توفر مقعد في فعالية: '.$event->title.'، سجّل الآن قبل اكتمال المقاعد.']);}
    AuditLog::record('registration.cancelled',$fresh);
   });
   return back()->with('success','تم إلغاء التسجيل وتحرير المقعد.');

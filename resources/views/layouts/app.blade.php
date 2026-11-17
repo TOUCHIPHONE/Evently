@@ -33,9 +33,9 @@
 @else
 <header class="site-header"><div class="container nav-inner">
 <a class="brand" href="{{ route('home') }}">@if(!empty($siteSettings['logo_path']))<img class="brand-logo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($siteSettings['logo_path']) }}" alt="الشعار">@else<span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span>@endif<span>evently</span><span class="brand-dot">.</span></a>
-<nav class="main-nav" id="siteNav"><a href="{{ route('home') }}" class="{{ request()->routeIs('home')?'nav-active':'' }}">الرئيسية</a><a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*')?'nav-active':'' }}">استكشف الفعاليات</a>
+<nav class="main-nav" id="siteNav"><a href="{{ route('home') }}" class="{{ request()->routeIs('home')?'nav-active':'' }}">الرئيسية</a><a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*')?'nav-active':'' }}">استكشف الفعاليات</a><a href="{{ route('calendar') }}" class="{{ request()->routeIs('calendar')?'nav-active':'' }}">التقويم</a>
 @auth
-@if(auth()->user()->isParticipant())<a class="{{ request()->routeIs('account.dashboard')?'nav-active':'' }}" href="{{ route('account.dashboard') }}">حسابي</a><a href="{{ route('my.registrations') }}">دوراتي</a><a href="{{ route('account.certificates') }}">شهاداتي</a>@endif<a href="{{ route('notifications.index') }}">الإشعارات</a>
+@if(auth()->user()->isParticipant())<a class="{{ request()->routeIs('account.dashboard')?'nav-active':'' }}" href="{{ route('account.dashboard') }}">حسابي</a><a href="{{ route('my.registrations') }}">دوراتي</a><a href="{{ route('account.favorites') }}">المفضلة</a><a href="{{ route('account.certificates') }}">شهاداتي</a>@endif<a href="{{ route('notifications.index') }}">الإشعارات</a>
 @if(auth()->user()->isAdmin())<a href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@elseif(auth()->user()->isOrganizer())<a href="{{ route('organizer.index') }}">لوحة المنظم</a>@endif
 @endauth
 </nav><div class="nav-cta"><button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تبديل المظهر"><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button>

@@ -9,10 +9,12 @@ use App\Http\Controllers\CheckinController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\OrganizerController;
+use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\Admin;
 Route::get('/',[PublicEventController::class,'home'])->name('home');
 Route::get('/events',[PublicEventController::class,'index'])->name('events.index');
 Route::get('/events/{event:slug}',[PublicEventController::class,'show'])->name('events.show');
+Route::get('/calendar',[EngagementController::class,'calendar'])->name('calendar');
 Route::get('/certificates/verify/{code}',[CertificateController::class,'verify'])->name('certificates.verify')->where('code','[A-Za-z0-9]{48}');
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginForm'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:6,1');
@@ -24,10 +26,15 @@ Route::middleware(['auth','active'])->group(function(){
  Route::middleware('role:participant')->group(function(){
   Route::get('/my',[AccountController::class,'dashboard'])->name('account.dashboard');
   Route::get('/my/certificates',[AccountController::class,'certificates'])->name('account.certificates');
+  Route::get('/my/favorites',[AccountController::class,'favorites'])->name('account.favorites');
   Route::get('/my/registrations/{registration}',[AccountController::class,'registration'])->name('account.registrations.show');
  });
  Route::get('/my/registrations',[RegistrationController::class,'index'])->name('my.registrations');
  Route::post('/events/{event}/register',[RegistrationController::class,'store'])->name('events.register')->middleware('throttle:10,1');
+ Route::post('/events/{event}/favorite',[EngagementController::class,'toggleFavorite'])->name('events.favorite');
+ Route::post('/events/{event}/waitlist',[EngagementController::class,'joinWaitlist'])->name('events.waitlist');
+ Route::post('/events/{event}/rate',[EngagementController::class,'rate'])->name('events.rate');
+ Route::post('/events/{event}/reminder',[EngagementController::class,'reminder'])->name('events.reminder');
  Route::delete('/registrations/{registration}',[RegistrationController::class,'cancel'])->name('registrations.cancel');
  Route::get('/tickets/{registration}',[TicketController::class,'show'])->name('tickets.show');
  Route::get('/tickets/{registration}/qr.svg',[TicketController::class,'qr'])->name('tickets.qr');
@@ -63,6 +70,7 @@ Route::middleware(['auth','active'])->group(function(){
   Route::put('/settings',[Admin\SettingsController::class,'update'])->name('settings.update');
   Route::get('/reports',[Admin\ReportController::class,'index'])->name('reports.index');
   Route::get('/reports/export',[Admin\ReportController::class,'export'])->name('reports.export');
+  Route::get('/reports/export-excel',[Admin\ReportController::class,'exportExcel'])->name('reports.export.excel');
   Route::get('/notifications',[Admin\NotificationController::class,'index'])->name('notifications.index');
   Route::post('/notifications',[Admin\NotificationController::class,'store'])->name('notifications.store');
  });

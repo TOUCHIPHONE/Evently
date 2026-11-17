@@ -48,4 +48,10 @@ class AccountController extends Controller
 
         return view('account.certificates', compact('registrations'));
     }
+
+    public function favorites(Request $request)
+    {
+        $events = $request->user()->favorites()->with('event.category')->latest()->paginate(12);
+        return view('account.favorites', compact('events'));
+    }
 }

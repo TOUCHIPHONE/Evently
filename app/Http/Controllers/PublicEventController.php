@@ -5,6 +5,9 @@ use Illuminate\Http\Request;
 class PublicEventController extends Controller {
  public function home(){return view('public.home',[
    'featured'=>Event::visible()->with('category')->orderBy('starts_at')->take(6)->get(),
+   'courses'=>Event::visible()->with('category')->where('type','course')->orderBy('starts_at')->take(3)->get(),
+   'workshops'=>Event::visible()->with('category')->where('type','workshop')->orderBy('starts_at')->take(3)->get(),
+   'publicEvents'=>Event::visible()->with('category')->where('type','event')->orderBy('starts_at')->take(3)->get(),
    'total'=>Event::visible()->count(),'categories'=>Category::withCount('events')->orderBy('name')->get()
  ]);}
  public function index(Request $r){
@@ -17,5 +20,8 @@ class PublicEventController extends Controller {
  }
  public function show(Event $event){abort_unless($event->status==='published',404);
    return view('public.show',['event'=>$event->load(['category','sessions','organizers']),
-    'myRegistration'=>auth()->check()?auth()->user()->registrations()->where('event_id',$event->id)->first():null]);}
+    'myRegistration'=>auth()->check()?auth()->user()->registrations()->where('event_id',$event->id)->first():null,
+    'isFavorite'=>auth()->check() && auth()->user()->favorites()->where('event_id',$event->id)->exists(),
+    'myRating'=>auth()->check()?auth()->user()->ratings()->where('event_id',$event->id)->first():null,
+    'averageRating'=>$event->ratings()->avg('rating')]);}
 }
