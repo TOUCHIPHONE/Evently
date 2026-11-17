@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','فعالياتي المفضلة')
+@section('content')<section class="container section"><div class="page-hero"><span class="section-kicker">حفظتها لتعود إليها</span><h1>فعالياتي <em>المفضلة.</em></h1><p>كل الدورات والورش والفعاليات التي اخترتها في مكان واحد.</p></div>@if($events->count())<div class="card-grid">@foreach($events as $favorite)@php($event=$favorite->event)@include('partials.event-card')@endforeach</div><div class="pagination-wrap">{{ $events->links('partials.pagination') }}</div>@else<div class="empty-state"><h3>لا توجد فعاليات محفوظة</h3><p>اضغط زر المفضلة في صفحة أي فعالية لإضافتها هنا.</p><a href="{{ route('events.index') }}" class="btn btn-primary">استكشف الفعاليات</a></div>@endif</section>@endsection
