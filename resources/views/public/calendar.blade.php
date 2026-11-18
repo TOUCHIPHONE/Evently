@@ -21,7 +21,7 @@
         <div class="pro-calendar-day {{ $items->isNotEmpty()?'with-event':'' }}">
           <strong>{{ $day }}</strong>
           @foreach($items as $item)
-            <a href="{{ route('events.show',$item) }}" title="{{ $item->title }}">{{ $item->starts_at->format('h:i A') }} · {{ Str::limit($item->title,38) }}</a>
+            <a href="{{ route('events.show',$item) }}" title="{{ $item->title }}">{{ $item->starts_at->format('h:i A') }} · {{ \Illuminate\Support\Str::limit($item->title,38) }}</a>
           @endforeach
         </div>
       @endfor
