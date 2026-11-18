@@ -14,9 +14,9 @@ class EngagementController extends Controller {
   Waitlist::firstOrCreate(['user_id'=>$r->user()->id,'event_id'=>$event->id],['status'=>'waiting']); return back()->with('success','تمت إضافتك إلى قائمة الانتظار، سنرسل لك إشعاراً عند توفر مقعد.');
  }
  public function rate(Request $r, Event $event){
-  abort_unless($r->user()->isParticipant(),403); $r->validate(['rating'=>'required|integer|min:1|max:5','comment'=>'nullable|string|max:1000']);
+  abort_unless($r->user()->isParticipant(),403); $r->validate(['rating'=>'required|integer|min:1|max:5','trainer_rating'=>'nullable|integer|min:1|max:5','content_rating'=>'nullable|integer|min:1|max:5','organization_rating'=>'nullable|integer|min:1|max:5','comment'=>'nullable|string|max:1000']);
   $registered=$r->user()->registrations()->where('event_id',$event->id)->where('status','confirmed')->whereHas('attendance')->exists(); abort_unless($registered,403);
-  EventRating::updateOrCreate(['user_id'=>$r->user()->id,'event_id'=>$event->id],$r->only('rating','comment')); return back()->with('success','شكراً لتقييمك للتجربة.');
+  EventRating::updateOrCreate(['user_id'=>$r->user()->id,'event_id'=>$event->id],$r->only('rating','comment','trainer_rating','content_rating','organization_rating')); return back()->with('success','شكراً لتقييمك للتجربة.');
  }
  public function reminder(Request $r, Event $event){
   abort_unless($r->user()->isParticipant(),403); abort_unless($r->user()->registrations()->where('event_id',$event->id)->where('status','confirmed')->exists(),403);
