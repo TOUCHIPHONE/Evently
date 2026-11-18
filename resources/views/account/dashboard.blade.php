@@ -19,6 +19,8 @@
         <a class="active" href="{{ route('account.dashboard') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#grid"></use></svg> نظرة عامة</a>
         <a href="{{ route('my.registrations') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"></use></svg> دوراتي وورشاتي</a>
         <a href="{{ route('account.certificates') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg> شهاداتي</a>
+        <a href="{{ route('pro.passport') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg> جواز المشارك</a>
+        <a href="{{ route('pro.recommendations') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg> مقترحات لك</a>
         <a href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg> الإشعارات @if($unreadCount)<span class="tab-number">{{ $unreadCount }}</span>@endif</a>
         <a href="{{ route('profile') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#user"></use></svg> معلوماتي</a>
     </nav>
