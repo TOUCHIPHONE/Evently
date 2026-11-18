@@ -9,18 +9,18 @@
             margin: 0;
             padding: 0;
             background: #f5f3ee;
-            color: #173e43;
+            color: {{ $palette['primary'] }};
             font-family: dejavusans;
             direction: rtl;
         }
         .sheet {
             margin: 9mm 10mm;
-            border: 1.8mm solid #16474c;
+            border: 1.8mm solid {{ $palette['primary'] }};
             padding: 2mm;
             background: #ffffff;
         }
         .inner {
-            border: 0.5mm solid #cbaa75;
+            border: 0.5mm solid {{ $palette['gold'] }};
             padding: 6mm 11mm 5mm;
             background: #fffdfa;
         }
@@ -31,7 +31,7 @@
         .masthead td { vertical-align: middle; padding: 0; }
         .brand-box { width: 50%; text-align: right; }
         .brand-name {
-            color: #16474c;
+            color: {{ $palette['primary'] }};
             font-family: dejavusans;
             font-weight: bold;
             font-size: 22pt;
@@ -66,18 +66,18 @@
         }
         .top-rule {
             height: 1.3mm;
-            background: #16474c;
+            background: {{ $palette['primary'] }};
             margin-top: 4mm;
         }
         .top-rule-gold {
             height: 0.55mm;
-            background: #cbaa75;
+            background: {{ $palette['gold'] }};
             margin-top: 0.8mm;
         }
         .center { text-align: center; }
         .eyebrow {
             direction: ltr;
-            color: #ad8955;
+            color: {{ $palette['gold'] }};
             font-size: 9pt;
             letter-spacing: 1px;
             margin-top: 5mm;
@@ -85,14 +85,14 @@
         .heading {
             font-size: 30pt;
             font-weight: bold;
-            color: #173e43;
+            color: {{ $palette['primary'] }};
             margin: 1.5mm 0 0;
             line-height: 1.3;
         }
         .heading-line {
             height: 0.65mm;
             width: 38mm;
-            background: #cbaa75;
+            background: {{ $palette['gold'] }};
             margin: 2.5mm auto 4mm;
         }
         .intro {
@@ -102,7 +102,7 @@
             line-height: 1.8;
         }
         .participant {
-            color: #b38547;
+            color: {{ $palette['gold'] }};
             font-size: 30pt;
             font-weight: bold;
             margin: 2mm auto 2.5mm;
@@ -118,7 +118,7 @@
         .event-title {
             font-size: 21pt;
             font-weight: bold;
-            color: #16474c;
+            color: {{ $palette['primary'] }};
             line-height: 1.6;
             margin: 2mm auto 1mm;
         }
@@ -130,7 +130,7 @@
         }
         .date-line strong {
             font-weight: bold;
-            color: #16474c;
+            color: {{ $palette['primary'] }};
             direction: ltr;
         }
         .footer-rule {
@@ -155,7 +155,7 @@
         .issuer-name {
             font-size: 13pt;
             font-weight: bold;
-            color: #16474c;
+            color: {{ $palette['primary'] }};
             margin: 0;
         }
         .issuer-note {
@@ -164,7 +164,7 @@
             margin-top: 2mm;
         }
         .detail-value {
-            color: #173e43;
+            color: {{ $palette['primary'] }};
             font-size: 9pt;
             font-weight: bold;
             direction: ltr;
@@ -202,7 +202,7 @@
                             <img src="{{ $logoImage }}" class="site-logo" alt="">
                         @endif
                         <span class="brand-name">{{ $brandName }}</span>
-                        <div class="brand-caption">منصة إدارة الفعاليات والورش والدورات</div>
+                        <div class="brand-caption">{{ $subtitle }}</div>
                     </td>
                     <td class="top-id">
                         EVENTLY | CERTIFICATE
@@ -239,6 +239,9 @@
                         <div class="label">الجهة المصدرة</div>
                         <div class="issuer-name">{{ $brandName }}</div>
                         <div class="issuer-note">شهادة مشاركة إلكترونية</div>
+                        @if($signature)
+                        <div class="issuer-note">المسؤول: {{ $signature }}</div>
+                        @endif
                     </td>
                     <td class="details">
                         <div class="label">رقم الشهادة</div>
