@@ -30,6 +30,15 @@ class EventController extends Controller {
    $count=User::whereIn('id',$data['organizers'])->whereHas('role',fn($q)=>$q->where('slug','organizer'))->count();
    if($count!==count(array_unique($data['organizers'])))throw ValidationException::withMessages(['organizers'=>'يرجى اختيار حسابات منظّمين فقط.']);
   }
+  // Prevent a room from being booked for two published events at overlapping times.
+  if($data['status']==='published'){
+   $conflict=Event::query()->where('status','published')->where('location',$data['location'])
+    ->where('starts_at','<',$data['ends_at'])->where('ends_at','>',$data['starts_at']);
+   if($event)$conflict->where('id','!=',$event->id);
+   if($conflict->exists())throw ValidationException::withMessages([
+    'location'=>'توجد فعالية منشورة أخرى في القاعة نفسها خلال هذه الفترة. غيّر القاعة أو الموعد.',
+   ]);
+  }
   if($event && $event->registrations()->where('status','confirmed')->count()>$data['capacity'])
    throw ValidationException::withMessages(['capacity'=>'لا يمكن تقليل المقاعد عن عدد التسجيلات المؤكدة.']);
   if($event && $event->registrations()->exists() && \Carbon\Carbon::parse($data['starts_at'])->format('Y-m-d H:i:s')!==$event->starts_at->format('Y-m-d H:i:s')){
