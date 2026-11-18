@@ -4,14 +4,15 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="{{ $siteSettings['site_description'] ?? 'Evently، إدارة الفعاليات والورش والدورات التدريبية' }}">
 <title>@yield('title','الصفحة الرئيسية') · {{ $siteSettings['site_name'] ?? 'Evently' }}</title>
-<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ asset('css/evently.css') }}">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ asset('css/evently.css') }}"><link rel="stylesheet" href="{{ asset('css/evently-pro.css') }}?v=1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
 </head><body>
 @php
   // Check-in is part of the authorized user's dashboard, not the public site layout.
   $checkinArea = request()->routeIs('checkin.*');
-  $adminArea = request()->is('admin*') || ($checkinArea && auth()->user()?->isAdmin());
-  $organizerArea = request()->is('organizer*') || ($checkinArea && auth()->user()?->isOrganizer());
+  $proArea = request()->is('pro*');
+  $adminArea = request()->is('admin*') || (($checkinArea || $proArea) && auth()->user()?->isAdmin());
+  $organizerArea = request()->is('organizer*') || (($checkinArea || $proArea) && auth()->user()?->isOrganizer());
   $workspace = $adminArea || $organizerArea;
 @endphp
 @if($workspace)
@@ -26,12 +27,17 @@
 <a class="{{ request()->routeIs('admin.categories.*')?'active':'' }}" href="{{ route('admin.categories.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#layers"></use></svg> التصنيفات</a>
 <a class="{{ request()->routeIs('admin.users.*')?'active':'' }}" href="{{ route('admin.users.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"></use></svg> المستخدمون</a>
 <a class="{{ request()->routeIs('admin.reports.*')?'active':'' }}" href="{{ route('admin.reports.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#chart"></use></svg> التقارير</a>
+<a class="{{ request()->routeIs('admin.pro.analytics')?'active':'' }}" href="{{ route('admin.pro.analytics') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#chart"></use></svg> تحليلات Pro</a>
+<a class="{{ request()->routeIs('admin.pro.studio')?'active':'' }}" href="{{ route('admin.pro.studio') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg> استوديو الشهادات</a>
+<a class="{{ request()->routeIs('admin.pro.assistant')?'active':'' }}" href="{{ route('admin.pro.assistant') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg> مساعد إعداد الورش</a>
 <a class="{{ request()->routeIs('admin.notifications.*')?'active':'' }}" href="{{ route('admin.notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg> إرسال الإشعارات</a>
 <a class="{{ request()->routeIs('admin.settings.*')?'active':'' }}" href="{{ route('admin.settings.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#settings"></use></svg> إعدادات الموقع</a>
 @else
 <a class="{{ request()->routeIs('organizer.index')?'active':'' }}" href="{{ route('organizer.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"></use></svg> فعالياتي</a>
 @endif
 <a class="{{ request()->routeIs('checkin.*')?'active':'' }}" href="{{ route('checkin.form') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#scan"></use></svg> تسجيل الحضور</a>
+<a class="{{ request()->routeIs('pro.live*')?'active':'' }}" href="{{ route('pro.live') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#check"></use></svg> الحضور المباشر</a>
+<a class="{{ request()->routeIs('pro.attendance')?'active':'' }}" href="{{ route('pro.attendance') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"></use></svg> مركز الحضور</a>
 </nav><div class="sidebar-end"><div class="tiny-note">نظام إدارة حديث وعملي<br>مصمم خصيصًا لجامعتك.</div><a href="{{ route('home') }}" class="side-back"><svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg> عرض الموقع</a></div>
 </aside>
 <div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" type="button" aria-label="القائمة" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، {{ auth()->user()->name }} <span class="wave">✦</span></div></div><div class="top-actions"><button type="button" class="icon-button theme-toggle" aria-label="تبديل المظهر" data-theme-toggle><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button><a class="icon-button" title="الإشعارات" href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg></a><span class="avatar">{{ mb_substr(auth()->user()->name,0,1) }}</span></div></header>
@@ -41,7 +47,7 @@
 <a class="brand" href="{{ route('home') }}">@if(!empty($siteSettings['logo_path']))<img class="brand-logo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($siteSettings['logo_path']) }}" alt="الشعار">@else<span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span>@endif<span>evently</span><span class="brand-dot">.</span></a>
 <nav class="main-nav" id="siteNav"><a href="{{ route('home') }}" class="{{ request()->routeIs('home')?'nav-active':'' }}">الرئيسية</a><a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*')?'nav-active':'' }}">استكشف الفعاليات</a><a href="{{ route('calendar') }}" class="{{ request()->routeIs('calendar')?'nav-active':'' }}">التقويم</a>
 @auth
-@if(auth()->user()->isParticipant())<a class="{{ request()->routeIs('account.dashboard')?'nav-active':'' }}" href="{{ route('account.dashboard') }}">حسابي</a><a href="{{ route('my.registrations') }}">دوراتي</a><a href="{{ route('account.favorites') }}">المفضلة</a><a href="{{ route('account.certificates') }}">شهاداتي</a>@endif<a href="{{ route('notifications.index') }}">الإشعارات</a>
+@if(auth()->user()->isParticipant())<a class="{{ request()->routeIs('account.dashboard')?'nav-active':'' }}" href="{{ route('account.dashboard') }}">حسابي</a><a href="{{ route('my.registrations') }}">دوراتي</a><a href="{{ route('account.favorites') }}">المفضلة</a><a href="{{ route('account.certificates') }}">شهاداتي</a><a href="{{ route('pro.passport') }}">جواز المشارك</a><a href="{{ route('pro.recommendations') }}">مقترح لك</a>@endif<a href="{{ route('notifications.index') }}">الإشعارات</a>
 @if(auth()->user()->isAdmin())<a href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@elseif(auth()->user()->isOrganizer())<a href="{{ route('organizer.index') }}">لوحة المنظم</a>@endif
 @endauth
 </nav><div class="nav-cta"><button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تبديل المظهر"><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button>
