@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use App\Models\Certificate;
+use App\Models\Notice;
 use App\Models\Registration;
 use App\Models\SiteSetting;
 use Endroid\QrCode\QrCode;
@@ -33,6 +34,11 @@ class CertificateService
             ]);
 
             AuditLog::record('certificate.issued', $certificate);
+            Notice::create([
+                'user_id' => $registration->user_id,
+                'title' => 'شهادتك الإلكترونية جاهزة',
+                'body' => 'تم إصدار شهادتك لفعالية «'.$registration->event->title.'». افتح قسم شهاداتي لتنزيل ملف PDF والتحقق منه.',
+            ]);
 
             return $certificate;
         } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
