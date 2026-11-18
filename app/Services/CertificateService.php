@@ -1,26 +1,110 @@
 <?php
+
 namespace App\Services;
-use App\Models\Registration;use App\Models\Certificate;use App\Models\AuditLog;
-use Illuminate\Support\Str;
+
+use App\Models\AuditLog;
+use App\Models\Certificate;
+use App\Models\Registration;
+use App\Models\SiteSetting;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Mpdf\Mpdf;
-class CertificateService {
- public function issue(Registration $registration):Certificate {
-  abort_unless($registration->eligible(),403);
-  if($old=$registration->certificate)return $old;
-  try{$c=Certificate::create(['registration_id'=>$registration->id,'number'=>'EV-'.now()->format('Y').'-'.strtoupper(Str::random(9)),
-   'verification_code'=>Str::random(48),'issued_at'=>now()]);AuditLog::record('certificate.issued',$c);return $c;}
-  catch(\Illuminate\Database\UniqueConstraintViolationException $e){return $registration->certificate()->firstOrFail();}
- }
- public function download(Certificate $certificate){
-  $certificate->loadMissing('registration.user','registration.event');$u=$certificate->registration->user;$e=$certificate->registration->event;
-  $safe=fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');
-  $verify=$safe(route('certificates.verify',$certificate->verification_code));
-  $html='<html dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:dejavusans;text-align:center;color:#153c41}h1{font-size:38px;margin-top:70px}p{font-size:18px;line-height:2}.name{font-size:31px;color:#b27b49}.paper{border:9px solid #e2eae7;padding:55px;margin:18px}.small{font-size:11px;color:#667c7e;direction:ltr}</style></head><body><div class="paper"><h1>شهادة مشاركة</h1><p>تُمنح هذه الشهادة إلى</p><div class="name">'.$safe($u->name).'</div><p>لمشاركته/ها في <b>'.$safe($e->title).'</b><br>وذلك بتاريخ '.$safe($e->ends_at->format('Y-m-d')).'</p><p>Evently · إدارة الفعاليات والورش</p><p class="small">Certificate: '.$safe($certificate->number).'<br>Verify: '.$verify.'</p></div></body></html>';
-  $pdf=new Mpdf(['mode'=>'utf-8','format'=>'A4-L','default_font'=>'dejavusans','tempDir'=>storage_path('framework/cache')]);
-  $pdf->WriteHTML($html);
-  return Response::make($pdf->Output('',\Mpdf\Output\Destination::STRING_RETURN),200,[
-    'Content-Type'=>'application/pdf','Content-Disposition'=>'attachment; filename="'.$certificate->number.'.pdf"',
-    'Cache-Control'=>'private, no-store']);
- }
+use Mpdf\Output\Destination;
+
+class CertificateService
+{
+    public function issue(Registration $registration): Certificate
+    {
+        abort_unless($registration->eligible(), 403);
+
+        if ($old = $registration->certificate) {
+            return $old;
+        }
+
+        try {
+            $certificate = Certificate::create([
+                'registration_id' => $registration->id,
+                'number' => 'EV-'.now()->format('Y').'-'.strtoupper(Str::random(9)),
+                'verification_code' => Str::random(48),
+                'issued_at' => now(),
+            ]);
+
+            AuditLog::record('certificate.issued', $certificate);
+
+            return $certificate;
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
+            return $registration->certificate()->firstOrFail();
+        }
+    }
+
+    public function download(Certificate $certificate)
+    {
+        $certificate->loadMissing('registration.user', 'registration.event');
+        $participant = $certificate->registration->user;
+        $event = $certificate->registration->event;
+
+        // The existing public verification endpoint remains the only authority for validity.
+        $verificationUrl = route('certificates.verify', $certificate->verification_code);
+        $qr = (new PngWriter())->write(new QrCode(
+            data: $verificationUrl,
+            size: 240,
+            margin: 12
+        ));
+
+        $brandName = SiteSetting::query()->where('key', 'site_name')->value('value')
+            ?: config('app.name', 'Evently');
+
+        // The optional site logo is local only. Unsupported formats fall back to the wordmark.
+        $logoImage = null;
+        $logoPath = SiteSetting::query()->where('key', 'logo_path')->value('value');
+        if (is_string($logoPath) && $logoPath !== '') {
+            $disk = Storage::disk('public');
+
+            if ($disk->exists($logoPath)) {
+                $path = $disk->path($logoPath);
+                $mime = mime_content_type($path);
+
+                if (in_array($mime, ['image/png', 'image/jpeg'], true)) {
+                    $logoImage = 'data:'.$mime.';base64,'.base64_encode($disk->get($logoPath));
+                }
+            }
+        }
+
+        $html = view('certificates.pdf', [
+            'certificate' => $certificate,
+            'participant' => $participant,
+            'event' => $event,
+            'brandName' => $brandName,
+            'logoImage' => $logoImage,
+            'verificationUrl' => $verificationUrl,
+            'qrImage' => 'data:image/png;base64,'.base64_encode($qr->getString()),
+        ])->render();
+
+        $pdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'default_font' => 'dejavusans',
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+            'margin_left' => 0,
+            'margin_right' => 0,
+            'margin_top' => 0,
+            'margin_bottom' => 0,
+            'tempDir' => storage_path('framework/cache'),
+        ]);
+
+        $pdf->SetTitle('شهادة مشاركة - '.$participant->name);
+        $pdf->SetAuthor($brandName);
+        $pdf->WriteHTML($html);
+
+        return Response::make($pdf->Output('', Destination::STRING_RETURN), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$certificate->number.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
 }
