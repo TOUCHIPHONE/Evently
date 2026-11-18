@@ -22,5 +22,14 @@ class EngagementController extends Controller {
   abort_unless($r->user()->isParticipant(),403); abort_unless($r->user()->registrations()->where('event_id',$event->id)->where('status','confirmed')->exists(),403);
   EventReminder::updateOrCreate(['user_id'=>$r->user()->id,'event_id'=>$event->id],['send_at'=>$event->starts_at->copy()->subDay()]); return back()->with('success','تم تفعيل تذكير قبل موعد الفعالية.');
  }
- public function calendar(){ $events=Event::visible()->where('ends_at','>=',now())->orderBy('starts_at')->get(); return view('public.calendar',compact('events')); }
+ public function calendar(Request $r){
+  $data=$r->validate(['month'=>'nullable|date_format:Y-m']);
+  $month=isset($data['month'])
+    ? \Carbon\Carbon::createFromFormat('!Y-m', $data['month'])->startOfMonth()
+    : now()->startOfMonth();
+  $events=Event::visible()->where('ends_at','>=',now())->orderBy('starts_at')->get();
+  $monthEvents=Event::visible()->where('starts_at','>=',$month->copy()->startOfMonth())
+   ->where('starts_at','<',$month->copy()->addMonth())->orderBy('starts_at')->get();
+  return view('public.calendar',compact('events','monthEvents','month'));
+ }
 }
