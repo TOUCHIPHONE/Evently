@@ -73,11 +73,25 @@ class CertificateService
             }
         }
 
+        $theme = SiteSetting::query()->where('key', 'certificate_theme')->value('value') ?: 'forest';
+        $palettes = [
+            'forest' => ['primary' => '#16474c', 'gold' => '#b38547'],
+            'royal' => ['primary' => '#1c365d', 'gold' => '#a7884e'],
+            'plum' => ['primary' => '#58354e', 'gold' => '#ad8266'],
+        ];
+        $palette = $palettes[$theme] ?? $palettes['forest'];
+        $signature = SiteSetting::query()->where('key', 'certificate_signature')->value('value') ?: '';
+        $subtitle = SiteSetting::query()->where('key', 'certificate_subtitle')->value('value')
+            ?: 'منصة إدارة الفعاليات والورش والدورات';
+
         $html = view('certificates.pdf', [
             'certificate' => $certificate,
             'participant' => $participant,
             'event' => $event,
             'brandName' => $brandName,
+            'palette' => $palette,
+            'signature' => $signature,
+            'subtitle' => $subtitle,
             'logoImage' => $logoImage,
             'verificationUrl' => $verificationUrl,
             'qrImage' => 'data:image/png;base64,'.base64_encode($qr->getString()),
