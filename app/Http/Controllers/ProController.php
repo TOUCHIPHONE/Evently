@@ -95,10 +95,24 @@ class ProController extends Controller
     {
         $events = $this->managedEvents($request)->orderByDesc('starts_at')->limit(150)->get();
         $event = $this->selectedEvent($request);
-        $registrations = $event
-            ? $event->registrations()->where('status', 'confirmed')
-                ->with(['user', 'attendance.session'])->orderByDesc('id')->paginate(20)->withQueryString()
+        $query = $event
+            ? $event->registrations()->where('status', 'confirmed')->with(['user', 'attendance.session'])
             : null;
+
+        $search = trim((string) $request->query('q', ''));
+        if ($query && $search !== '') {
+            $search = mb_substr($search, 0, 80);
+            $query->whereHas('user', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
+        }
+
+        $status = $request->query('status', 'all');
+        if ($query && $status === 'present') {
+            $query->whereHas('attendance');
+        } elseif ($query && $status === 'absent') {
+            $query->whereDoesntHave('attendance');
+        }
+
+        $registrations = $query?->orderByDesc('id')->paginate(20)->withQueryString();
 
         return view('pro.attendance', compact('events', 'event', 'registrations'));
     }
