@@ -7,11 +7,17 @@
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ asset('css/evently.css') }}">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
 </head><body>
-@php $adminArea=request()->is('admin*'); $organizerArea=request()->is('organizer*'); $workspace=$adminArea || $organizerArea; @endphp
+@php
+  // Check-in is part of the authorized user's dashboard, not the public site layout.
+  $checkinArea = request()->routeIs('checkin.*');
+  $adminArea = request()->is('admin*') || ($checkinArea && auth()->user()?->isAdmin());
+  $organizerArea = request()->is('organizer*') || ($checkinArea && auth()->user()?->isOrganizer());
+  $workspace = $adminArea || $organizerArea;
+@endphp
 @if($workspace)
 <div class="workspace">
 <aside class="sidebar" id="sidebar">
-<a class="brand brand-sidebar" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span><span>evently <small>ADMIN STUDIO</small></span></a>
+<a class="brand brand-sidebar" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span><span>evently <small>{{ $adminArea ? 'ADMIN STUDIO' : 'ORGANIZER STUDIO' }}</small></span></a>
 <div class="side-label">{{ $adminArea ? 'لوحة الإدارة' : 'لوحة المنظم' }}</div>
 <nav class="sidenav">
 @if($adminArea)
