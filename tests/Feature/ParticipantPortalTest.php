@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\Category;
+use App\Models\Certificate;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\Role;
@@ -109,4 +110,49 @@ class ParticipantPortalTest extends TestCase
         $this->get(route('account.certificates'))->assertOk()->assertSee('تنزيل PDF');
         $this->get(route('account.dashboard'))->assertOk()->assertSee('شهادات مستحقة');
     }
+
+    public function test_eligible_participant_receives_a_verifiable_pdf_certificate(): void
+    {
+        $this->actingAs($this->participant)->post(route('events.register', $this->event));
+        $registration = Registration::firstOrFail();
+
+        $this->event->update([
+            'starts_at' => now()->subDays(2),
+            'ends_at' => now()->subDay(),
+        ]);
+
+        $session = $this->event->sessions()->firstOrFail();
+        $session->update([
+            'starts_at' => now()->subDays(2),
+            'ends_at' => now()->subDay(),
+        ]);
+
+        Attendance::create([
+            'registration_id' => $registration->id,
+            'event_session_id' => $session->id,
+            'checked_in_by' => $this->admin->id,
+            'checked_in_at' => now()->subDays(2),
+        ]);
+
+        $response = $this->get(route('certificates.download', $registration));
+        $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+
+        $certificate = $registration->fresh()->certificate;
+        $this->assertNotNull($certificate);
+        $this->assertNotEmpty($certificate->verification_code);
+        $this->get(route('certificates.verify', $certificate->verification_code))
+            ->assertOk()
+            ->assertSee($this->participant->name)
+            ->assertSee($certificate->number);
+
+        // Downloading twice must not create two certificates.
+        $this->get(route('certificates.download', $registration))->assertOk();
+        $this->assertSame(1, Certificate::where('registration_id', $registration->id)->count());
+
+        // Revoked certificates remain blocked, even if attendance is sufficient.
+        $certificate->update(['revoked_at' => now()]);
+        $this->get(route('certificates.download', $registration))->assertForbidden();
+    }
+
 }
