@@ -10,6 +10,7 @@ use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\OrganizerController;
 use App\Http\Controllers\EngagementController;
+use App\Http\Controllers\ProController;
 use App\Http\Controllers\Admin;
 Route::get('/',[PublicEventController::class,'home'])->name('home');
 Route::get('/events',[PublicEventController::class,'index'])->name('events.index');
@@ -26,6 +27,8 @@ Route::middleware(['auth','active'])->group(function(){
  Route::middleware('role:participant')->group(function(){
   Route::get('/my',[AccountController::class,'dashboard'])->name('account.dashboard');
   Route::get('/my/certificates',[AccountController::class,'certificates'])->name('account.certificates');
+  Route::get('/my/passport',[ProController::class,'passport'])->name('pro.passport');
+  Route::get('/my/recommendations',[ProController::class,'recommendations'])->name('pro.recommendations');
   Route::get('/my/favorites',[AccountController::class,'favorites'])->name('account.favorites');
   Route::get('/my/registrations/{registration}',[AccountController::class,'registration'])->name('account.registrations.show');
  });
@@ -44,6 +47,10 @@ Route::middleware(['auth','active'])->group(function(){
  Route::middleware('role:admin,organizer')->group(function(){
   Route::get('/check-in',[CheckinController::class,'form'])->name('checkin.form');
   Route::post('/check-in',[CheckinController::class,'store'])->name('checkin.store')->middleware('throttle:40,1');
+  Route::get('/pro/live',[ProController::class,'live'])->name('pro.live');
+  Route::get('/pro/live/data',[ProController::class,'liveData'])->name('pro.live.data')->middleware('throttle:120,1');
+  Route::get('/pro/attendance',[ProController::class,'attendance'])->name('pro.attendance');
+  Route::get('/pro/display/{event}',[ProController::class,'display'])->name('pro.display');
  });
  Route::middleware('role:organizer')->prefix('organizer')->name('organizer.')->group(function(){
    Route::get('/',[OrganizerController::class,'index'])->name('index');
@@ -69,6 +76,10 @@ Route::middleware(['auth','active'])->group(function(){
   Route::get('/settings',[Admin\SettingsController::class,'index'])->name('settings.index');
   Route::put('/settings',[Admin\SettingsController::class,'update'])->name('settings.update');
   Route::get('/reports',[Admin\ReportController::class,'index'])->name('reports.index');
+  Route::get('/analytics',[ProController::class,'analytics'])->name('pro.analytics');
+  Route::get('/certificates/studio',[ProController::class,'studio'])->name('pro.studio');
+  Route::put('/certificates/studio',[ProController::class,'saveStudio'])->name('pro.studio.save');
+  Route::match(['get','post'],'/assistant',[ProController::class,'assistant'])->name('pro.assistant');
   Route::get('/reports/export',[Admin\ReportController::class,'export'])->name('reports.export');
   Route::get('/reports/export-excel',[Admin\ReportController::class,'exportExcel'])->name('reports.export.excel');
   Route::get('/notifications',[Admin\NotificationController::class,'index'])->name('notifications.index');
