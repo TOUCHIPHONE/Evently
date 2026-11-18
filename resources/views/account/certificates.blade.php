@@ -9,6 +9,7 @@
         <div class="member-certificate-row panel"><span class="member-certificate-icon {{ $earned && !$revoked?'ready':'' }}"><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg></span><div class="member-certificate-copy"><small>{{ ['course'=>'دورة','workshop'=>'ورشة','event'=>'فعالية'][$reg->event->type] }} · {{ $reg->event->ends_at->format('Y/m/d') }}</small><h3>{{ $reg->event->title }}</h3><p>{{ $revoked?'شهادة ملغاة بقرار الإدارة':($earned?'أكملت متطلبات الحصول على هذه الشهادة.':'لم تحقق نسبة الحضور المطلوبة بعد انتهاء الفعالية.') }}</p></div>
         @if($earned && !$revoked)
             <a class="btn btn-primary btn-sm" href="{{ route('certificates.download',$reg) }}"><svg class="i"><use href="{{ asset('icons.svg') }}#download"></use></svg> تنزيل PDF</a>
+            <form method="post" action="{{ route('certificates.email',$reg) }}">@csrf<button class="btn btn-outline btn-sm" type="submit">إرسال رابط الشهادة للبريد</button></form>
         @else
             <span class="pill pill-gray">{{ $revoked?'ملغاة':'غير مستحقة' }}</span>
         @endif
