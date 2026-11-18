@@ -42,6 +42,7 @@ Route::middleware(['auth','active'])->group(function(){
  Route::get('/tickets/{registration}',[TicketController::class,'show'])->name('tickets.show');
  Route::get('/tickets/{registration}/qr.svg',[TicketController::class,'qr'])->name('tickets.qr');
  Route::get('/certificates/{registration}/download',[CertificateController::class,'download'])->name('certificates.download');
+ Route::post('/certificates/{registration}/email',[CertificateController::class,'email'])->name('certificates.email')->middleware('throttle:3,1');
  Route::get('/notifications',[NoticeController::class,'index'])->name('notifications.index');
  Route::post('/notifications/{id}/read',[NoticeController::class,'read'])->name('notifications.read');
  Route::middleware('role:admin,organizer')->group(function(){
