@@ -83,6 +83,7 @@ Route::middleware(['auth','active'])->group(function(){
   Route::match(['get','post'],'/assistant',[ProController::class,'assistant'])->name('pro.assistant');
   Route::get('/reports/export',[Admin\ReportController::class,'export'])->name('reports.export');
   Route::get('/reports/export-excel',[Admin\ReportController::class,'exportExcel'])->name('reports.export.excel');
+  Route::get('/reports/export-pdf',[Admin\ReportController::class,'exportPdf'])->name('reports.export.pdf');
   Route::get('/notifications',[Admin\NotificationController::class,'index'])->name('notifications.index');
   Route::post('/notifications',[Admin\NotificationController::class,'store'])->name('notifications.store');
  });
