@@ -1,0 +1,151 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Attendance;
+use App\Models\Category;
+use App\Models\Event;
+use App\Models\Registration;
+use App\Models\Role;
+use App\Models\SiteSetting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class EventlyProTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $admin;
+    protected User $participant;
+    protected User $organizer;
+    protected Event $event;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+
+        $this->admin = User::create([
+            'name' => 'Admin', 'email' => 'pro-admin@example.org',
+            'password' => 'secure-password',
+            'role_id' => Role::where('slug', 'admin')->firstOrFail()->id,
+        ]);
+        $this->participant = User::create([
+            'name' => 'Participant', 'email' => 'pro-student@example.org',
+            'password' => 'secure-password',
+            'role_id' => Role::where('slug', 'participant')->firstOrFail()->id,
+        ]);
+        $this->organizer = User::create([
+            'name' => 'Organizer', 'email' => 'pro-organizer@example.org',
+            'password' => 'secure-password',
+            'role_id' => Role::where('slug', 'organizer')->firstOrFail()->id,
+        ]);
+
+        $start = now()->addDay()->startOfHour();
+        $this->event = Event::create([
+            'created_by' => $this->admin->id,
+            'category_id' => Category::firstOrFail()->id,
+            'title' => 'Evently Pro workshop', 'slug' => 'evently-pro-test',
+            'type' => 'workshop', 'description' => 'A useful university workshop',
+            'location' => 'Hall A', 'capacity' => 10,
+            'certificate_threshold' => 100, 'status' => 'published',
+            'starts_at' => $start, 'ends_at' => $start->copy()->addHours(2),
+            'registration_ends_at' => $start->copy()->subHour(),
+        ]);
+        $this->event->sessions()->create([
+            'title' => 'Main session',
+            'starts_at' => $start, 'ends_at' => $start->copy()->addHours(2),
+        ]);
+    }
+
+    public function test_pro_routes_are_role_scoped_and_attendance_is_private(): void
+    {
+        $this->get(route('pro.live'))->assertRedirect(route('login'));
+        $this->actingAs($this->participant)->get(route('pro.live'))->assertForbidden();
+        $this->actingAs($this->participant)->get(route('admin.pro.analytics'))->assertForbidden();
+
+        $this->actingAs($this->organizer)->get(route('pro.live', [
+            'event_id' => $this->event->id,
+        ]))->assertNotFound();
+        $this->event->organizers()->attach($this->organizer);
+        $this->actingAs($this->organizer)->get(route('pro.live', [
+            'event_id' => $this->event->id,
+        ]))->assertOk();
+        $this->get(route('pro.display', $this->event))->assertOk();
+
+        $this->actingAs($this->admin)->get(route('admin.pro.analytics'))->assertOk();
+        $this->get(route('admin.pro.studio'))->assertOk();
+    }
+
+    public function test_live_data_uses_real_attendance_records(): void
+    {
+        $this->actingAs($this->participant)->post(route('events.register', $this->event));
+        $registration = Registration::firstOrFail();
+        $session = $this->event->sessions()->firstOrFail();
+
+        $this->actingAs($this->admin)->get(route('pro.live.data', [
+            'event_id' => $this->event->id,
+        ]))->assertOk()->assertJsonPath('stats.registered', 1)
+            ->assertJsonPath('stats.checked', 0);
+
+        Attendance::create([
+            'registration_id' => $registration->id,
+            'event_session_id' => $session->id,
+            'checked_in_by' => $this->admin->id,
+            'checked_in_at' => now(),
+        ]);
+
+        $this->get(route('pro.live.data', [
+            'event_id' => $this->event->id,
+        ]))->assertOk()->assertJsonPath('stats.checked', 1)
+            ->assertJsonPath('stats.percentage', 100);
+    }
+
+    public function test_passport_and_recommendations_are_participant_only(): void
+    {
+        $this->actingAs($this->participant)->get(route('pro.passport'))->assertOk()
+            ->assertSee('جواز مشاركتي الرقمي');
+        $this->get(route('pro.recommendations'))->assertOk();
+
+        $this->actingAs($this->admin)->get(route('pro.passport'))->assertForbidden();
+    }
+
+    public function test_certificate_studio_persists_valid_theme(): void
+    {
+        $this->actingAs($this->admin)->put(route('admin.pro.studio.save'), [
+            'certificate_theme' => 'royal',
+            'certificate_signature' => 'Academic office',
+            'certificate_subtitle' => 'University workshops',
+        ])->assertSessionHas('success');
+
+        $this->assertSame('royal', SiteSetting::where('key', 'certificate_theme')->value('value'));
+        $this->put(route('admin.pro.studio.save'), [
+            'certificate_theme' => 'invalid-theme',
+        ])->assertSessionHasErrors('certificate_theme');
+    }
+
+    public function test_rating_can_evaluate_trainer_content_and_organization(): void
+    {
+        $this->actingAs($this->participant)->post(route('events.register', $this->event));
+        $registration = Registration::firstOrFail();
+        Attendance::create([
+            'registration_id' => $registration->id,
+            'event_session_id' => $this->event->sessions()->firstOrFail()->id,
+            'checked_in_by' => $this->admin->id,
+            'checked_in_at' => now(),
+        ]);
+
+        $this->post(route('events.rate', $this->event), [
+            'rating' => 5, 'trainer_rating' => 4,
+            'content_rating' => 5, 'organization_rating' => 3,
+            'comment' => 'Excellent',
+        ])->assertSessionHas('success');
+        $this->assertDatabaseHas('event_ratings', [
+            'event_id' => $this->event->id,
+            'user_id' => $this->participant->id,
+            'trainer_rating' => 4, 'content_rating' => 5,
+            'organization_rating' => 3,
+        ]);
+    }
+}
