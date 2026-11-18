@@ -148,4 +148,63 @@ class EventlyProTest extends TestCase
             'organization_rating' => 3,
         ]);
     }
+
+    public function test_publishing_overlapping_workshops_in_same_hall_is_blocked(): void
+    {
+        $start = $this->event->starts_at->copy();
+        $end = $this->event->ends_at->copy();
+
+        $data = [
+            'title' => 'Second workshop',
+            'type' => 'workshop',
+            'category_id' => $this->event->category_id,
+            'description' => 'Another valid training workshop description',
+            'location' => 'Hall A',
+            'capacity' => 20,
+            'certificate_threshold' => 100,
+            'status' => 'published',
+            'starts_at' => $start->format('Y-m-d H:i:s'),
+            'ends_at' => $end->format('Y-m-d H:i:s'),
+            'registration_ends_at' => $start->copy()->subHour()->format('Y-m-d H:i:s'),
+            'sessions' => [[
+                'title' => 'New session',
+                'starts_at' => $start->format('Y-m-d H:i:s'),
+                'ends_at' => $end->format('Y-m-d H:i:s'),
+            ]],
+        ];
+
+        $this->actingAs($this->admin)->post(route('admin.events.store'), $data)
+            ->assertSessionHasErrors('location');
+        $this->assertDatabaseCount('events', 1);
+    }
+
+    public function test_certificate_notifications_are_not_duplicated(): void
+    {
+        $this->actingAs($this->participant)->post(route('events.register', $this->event));
+        $registration = Registration::firstOrFail();
+        $session = $this->event->sessions()->firstOrFail();
+
+        $this->event->update([
+            'starts_at' => now()->subDays(2),
+            'ends_at' => now()->subDay(),
+        ]);
+        $session->update([
+            'starts_at' => now()->subDays(2),
+            'ends_at' => now()->subDay(),
+        ]);
+
+        Attendance::create([
+            'registration_id' => $registration->id,
+            'event_session_id' => $session->id,
+            'checked_in_by' => $this->admin->id,
+            'checked_in_at' => now()->subDays(2),
+        ]);
+
+        $this->artisan('evently:notify-certificates')->assertSuccessful();
+        $this->artisan('evently:notify-certificates')->assertSuccessful();
+
+        $this->assertSame(1, \App\Models\Notice::where('user_id', $this->participant->id)
+            ->where('title', 'شهادة مشاركة متاحة')->count());
+    }
+
 }
