@@ -48,6 +48,7 @@ Route::middleware(['auth','active'])->group(function(){
  Route::middleware('role:admin,organizer')->group(function(){
   Route::get('/check-in',[CheckinController::class,'form'])->name('checkin.form');
   Route::post('/check-in',[CheckinController::class,'store'])->name('checkin.store')->middleware('throttle:40,1');
+  Route::post('/check-in/manual/{registration}',[CheckinController::class,'manual'])->name('checkin.manual')->middleware('throttle:60,1');
   Route::get('/pro/live',[ProController::class,'live'])->name('pro.live');
   Route::get('/pro/live/data',[ProController::class,'liveData'])->name('pro.live.data')->middleware('throttle:120,1');
   Route::get('/pro/attendance',[ProController::class,'attendance'])->name('pro.attendance');
