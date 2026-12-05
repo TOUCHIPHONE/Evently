@@ -14,7 +14,7 @@ class Event extends Model {
  public function ratings(){return $this->hasMany(EventRating::class);}
  public function scopeVisible(Builder $q):Builder{return $q->where('status','published');}
  public function isBookable():bool {return $this->status==='published' && now()->lte($this->registration_ends_at) && now()->lt($this->starts_at);}
- public function seatsLeft():int {return max(0,$this->capacity - $this->registrations()->where('status','confirmed')->count());}
+ public function seatsLeft():int {return max(0,$this->capacity - ($this->confirmed_count ?? $this->registrations()->where('status','confirmed')->count()));}
  public function accessibleBy(User $user):bool{return $user->isAdmin() || ($user->isOrganizer() && $this->organizers()->where('users.id',$user->id)->exists());}
- public function poster():string {return $this->cover_image ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->cover_image) : asset('images/default-'.$this->type.'.svg');}
+ public function poster():string {$disk=\Illuminate\Support\Facades\Storage::disk('public');return $this->cover_image && $disk->exists($this->cover_image) ? $disk->url($this->cover_image) : asset('images/default-'.(in_array($this->type,['event','workshop','course'],true)?$this->type:'event').'.svg');}
 }

@@ -155,4 +155,23 @@ class ParticipantPortalTest extends TestCase
         $this->get(route('certificates.download', $registration))->assertForbidden();
     }
 
+
+    public function test_premium_home_filters_real_events_and_preserves_favorites(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('Web Development Course')->assertSee('premium-hero.svg');
+        $this->get(route('home',['type'=>'workshop']))->assertOk()->assertDontSee('Web Development Course')->assertSee('لا توجد فعاليات منشورة');
+        $this->actingAs($this->participant)->get(route('home',['type'=>'course']))->assertOk()->assertSee('إضافة إلى المفضلة');
+        $this->post(route('events.favorite',$this->event))->assertRedirect();
+        $this->get(route('home'))->assertOk()->assertSee('إزالة من المفضلة');
+    }
+
+    public function test_missing_uploaded_cover_uses_default_svg(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $this->event->update(['cover_image'=>'event-covers/missing.jpg']);
+        $this->assertStringEndsWith('/images/default-course.svg',$this->event->poster());
+        \Illuminate\Support\Facades\Storage::disk('public')->put('event-covers/existing.jpg','image');
+        $this->event->update(['cover_image'=>'event-covers/existing.jpg']);
+        $this->assertStringEndsWith('/storage/event-covers/existing.jpg',$this->event->poster());
+    }
 }

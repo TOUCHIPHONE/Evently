@@ -6,7 +6,8 @@
 <title>@yield('title','الصفحة الرئيسية') · {{ $siteSettings['site_name'] ?? 'Evently' }}</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ asset('css/evently.css') }}"><link rel="stylesheet" href="{{ asset('css/evently-pro.css') }}?v=1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
-</head><body>
+@stack('styles')
+</head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
 @php
   // Check-in is part of the authorized user's dashboard, not the public site layout.
   $checkinArea = request()->routeIs('checkin.*');

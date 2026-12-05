@@ -1,14 +1,42 @@
 @extends('layouts.app')
-@section('title','اكتشف فعاليتك القادمة')
+@section('title','اكتشف الفعاليات والدورات')
+@push('styles')<link rel="stylesheet" href="{{ asset('css/premium-home.css') }}?v=1">@endpush
 @section('content')
-<section class="hero"><div class="container hero-grid"><div class="hero-text"><div class="eyebrow-tag"><span class="tiny-spark">✦</span> اكتشف. شارك. تطوّر.</div><h1>مساحة تجمع<br> <em>الأفكار</em> بالناس.</h1><p class="hero-lead">من ورشة صغيرة إلى تجربة لا تُنسى، اكتشف الفعاليات والدورات التي توسّع آفاقك. سجّل مكانك خلال دقائق.</p><div class="hero-buttons"><a href="{{ route('events.index') }}" class="btn btn-primary btn-lg">اكتشف الفعاليات <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a><a href="#how" class="link-with-arrow">كيف يعمل؟ <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a></div><div class="hero-metrics"><div><strong>{{ $total }}+</strong><span>فعالية متاحة</span></div><span class="sep"></span><div><strong>01</strong><span>مكان واحد لكل شيء</span></div></div></div>
-<div class="hero-art"><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="hero-visual-card"><img src="{{ asset('images/hero-evently.svg') }}" alt="تصميم توضيحي للورش والفعاليات" class="hero-illustration"><div class="floating-label floating-top"><span class="bubble-icon"><svg class="i"><use href="{{ asset('icons.svg') }}#ticket"></use></svg></span><span><strong>حجزك تأكّد!</strong><small>تذكرة رقمية فورية</small></span><svg class="i green-check"><use href="{{ asset('icons.svg') }}#check"></use></svg></div><div class="floating-label floating-bottom"><div class="avatars"><b>م</b><b>س</b><b>آ</b></div><span><strong>تجارب تجمعنا</strong><small>تعلّم، شارك وتواصل</small></span></div></div></div></div></section>
-<section class="trust-strip"><div class="container trust-inner"><span>كل ما تحتاجه في تجربة واحدة</span><div><svg class="i"><use href="{{ asset('icons.svg') }}#ticket"></use></svg> حجز فوري</div><div><svg class="i"><use href="{{ asset('icons.svg') }}#scan"></use></svg> تذاكر QR</div><div><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg> شهادات مشاركة</div></div></section>
-<section class="section container" id="discover"><div class="section-heading"><div><span class="section-kicker">ما الجديد لدينا؟</span><h2>فعاليات تستحق <em>وقتك.</em></h2><p>اختر تجربتك القادمة من بين ورش ودورات صُممت لتلهمك.</p></div><a class="btn btn-outline" href="{{ route('events.index') }}">كل الفعاليات <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a></div>
-@if($featured->count())<div class="card-grid">@foreach($featured as $event)@include('partials.event-card')@endforeach</div>@else<div class="empty-state"><svg class="i big-icon"><use href="{{ asset('icons.svg') }}#calendar"></use></svg><h3>نجهّز شيئًا رائعًا</h3><p>ستظهر هنا الفعاليات بمجرد نشرها من لوحة الإدارة.</p></div>@endif</section>
-@foreach([['key'=>'courses','title'=>'دورات تدريبية','subtitle'=>'طوّر مهاراتك بخطوات عملية','items'=>$courses,'type'=>'course'],['key'=>'workshops','title'=>'ورش عملية','subtitle'=>'تعلّم بالتجربة واصنع شيئاً جديداً','items'=>$workshops,'type'=>'workshop'],['key'=>'publicEvents','title'=>'فعاليات قادمة','subtitle'=>'تواصل وشارك في تجارب مجتمعية مميزة','items'=>$publicEvents,'type'=>'event']] as $group)
-<section class="section container category-section"><div class="section-heading"><div><span class="section-kicker">{{ ['course'=>'تعلم وتطور','workshop'=>'تطبيق وتفاعل','event'=>'التقِ وشارك'][$group['type']] }}</span><h2>{{ $group['title'] }} <em>.</em></h2><p>{{ $group['subtitle'] }}</p></div><a class="btn btn-outline" href="{{ route('events.index',['type'=>$group['type']]) }}">عرض الكل <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a></div>@if($group['items']->count())<div class="card-grid">@foreach($group['items'] as $event)@include('partials.event-card')@endforeach</div>@else<div class="empty-state compact"><p>ستظهر {{ mb_strtolower($group['title']) }} المنشورة هنا قريباً.</p></div>@endif</section>
-@endforeach
-<section class="how-section" id="how"><div class="container"><div class="center-heading"><span class="section-kicker">بسيطة، من البداية للنهاية</span><h2>ثلاث خطوات فقط لتبدأ.</h2></div><div class="steps-grid"><div class="step"><span class="step-no">01</span><div class="step-icon"><svg class="i"><use href="{{ asset('icons.svg') }}#search"></use></svg></div><h3>اكتشف ما يهمك</h3><p>تصفّح الفعاليات بحسب اهتماماتك، النوع، والتاريخ المناسب لك.</p></div><div class="step"><span class="step-no">02</span><div class="step-icon"><svg class="i"><use href="{{ asset('icons.svg') }}#ticket"></use></svg></div><h3>احجز مقعدك بسهولة</h3><p>سجّل في الورشة واحصل على تذكرتك برمز QR خاص بك.</p></div><div class="step"><span class="step-no">03</span><div class="step-icon"><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg></div><h3>احضر واحتفظ بإنجازك</h3><p>سجّل حضورك واستلم شهادتك عند استيفاء شروط المشاركة.</p></div></div></div></section>
-<section class="cta-section container"><div class="cta-banner"><div><span class="eyebrow-tag light">الفرصة القادمة تبدأ هنا</span><h2>كل خطوة جديدة<br>تبدأ بفضول.</h2><p>اكتشف عالمًا من التجارب والأشخاص والأفكار.</p><a href="{{ route('events.index') }}" class="btn btn-white">تصفح الفعاليات <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a></div><img src="{{ asset('images/cta-orbit.svg') }}" alt="" loading="lazy"></div></section>
+<section class="ph-hero">
+ <svg class="ph-waves" viewBox="0 0 1440 620" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wave" x2="1" y2="1"><stop stop-color="#72b1a2" stop-opacity=".36"/><stop offset="1" stop-color="#17484a" stop-opacity=".1"/></linearGradient></defs><path d="M0 95Q180 20 335 165T660 235Q790 290 870 470T1440 530V620H0Z" fill="url(#wave)"/><path d="M0 480Q250 300 485 430T830 465T1440 180V620H0Z" fill="#0c484b" opacity=".57"/></svg>
+ <div class="container ph-hero-grid">
+  <div class="ph-copy"><span class="ph-tag">✦ &nbsp; اكتشف · شارك · تطوّر</span><h1>مساحة تجمع<br><em>الأفكار</em> بالناس.</h1><p>اكتشف فعاليات ملهمة، وورشًا تطبيقية، ودورات تنمّي مهاراتك وتوسّع شبكة معارفك، كل ذلك في مكان واحد.</p>
+  <div class="ph-actions"><a class="ph-btn ph-gold" href="{{ route('events.index') }}">اكتشف الفعاليات <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"/></svg></a><a class="ph-btn ph-outline" href="#how"><span class="ph-play">▷</span> كيف يعمل؟</a></div></div>
+  <img class="ph-hero-art" src="{{ asset('images/premium-hero.svg') }}" alt="بطاقة فعالية رقمية مزينة بتقويم وتذكرة" width="690" height="490" fetchpriority="high">
+ </div>
+ <div class="container ph-benefit-wrap"><div class="ph-benefits">
+ @foreach([['calendar','فعاليات متنوعة','في مجالات مختلفة'],['users','مجتمع نشط','من المتعلمين والخبراء'],['award','تجربة موثوقة','حجز آمن وسهل'],['bolt','تطوير مستمر','تعلم وتطبيق عملي']] as [$icon,$title,$desc])
+ <div class="ph-benefit"><svg class="i" aria-hidden="true"><use href="{{ asset('icons.svg') }}#{{ $icon }}"/></svg><div><strong>{{ $title }}</strong><span>{{ $desc }}</span></div></div>
+ @endforeach
+ </div></div>
+</section>
+<section class="container ph-discover" id="discover">
+ <div class="ph-heading"><span>استكشف ما يناسبك</span><h2>فعاليات، ورش، ودورات مختارة.</h2><i></i></div>
+ <nav class="ph-tabs" aria-label="أنواع الفعاليات">
+ @foreach([['all','الكل',null],['event','الفعاليات','calendar'],['workshop','الورش','users'],['course','الدورات','cap']] as [$key,$title,$icon])
+ <a href="{{ route('home',$key==='all'?[]:['type'=>$key]) }}#discover" class="{{ $type===$key?'selected':'' }}" @if($type===$key) aria-current="true" @endif>@if($icon)<svg class="i"><use href="{{ asset('icons.svg') }}#{{ $icon }}"/></svg>@endif {{ $title }}</a>
+ @endforeach
+ </nav>
+ <div class="ph-cards">
+ @forelse($featured as $event)
+ @include('partials.premium-event-card')
+ @empty
+ <div class="ph-empty"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"/></svg><h3>لا توجد فعاليات منشورة في هذا القسم حالياً.</h3><a href="{{ route('events.index') }}">تصفح جميع الفعاليات</a></div>
+ @endforelse
+ </div>
+</section>
+<section class="container ph-how" id="how"><div class="ph-how-panel"><div class="ph-heading"><span>من الاكتشاف إلى الحضور</span><h2>ثلاث خطوات فقط للمشاركة.</h2></div>
+ <div class="ph-steps">
+ @foreach([['search','اكتشف ما يهمك','تصفح الفعاليات والورش والدورات.'],['ticket','احجز مقعدك بسهولة','اختر المناسبة واحجز خلال ثوانٍ.'],['calendar-check','احضر واستفد','شارك وتعلّم ووسّع شبكة معارفك.']] as $index=>[$icon,$title,$desc])
+ <div class="ph-step"><div class="ph-step-icon"><svg class="i"><use href="{{ asset('icons.svg') }}#{{ $icon }}"/></svg><b>{{ $index+1 }}</b></div><h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
+ @endforeach
+ </div></div></section>
+<section class="container ph-cta"><div class="ph-cta-panel"><div><span class="ph-tag"><svg class="i"><use href="{{ asset('icons.svg') }}#users"/></svg> انضم إلى مجتمع evently</span><h2>ابدأ رحلتك المعرفية اليوم.</h2><p>فعاليات ملهمة وتجارب تعلم حقيقية في انتظارك.</p><div class="ph-actions"><a href="{{ route('events.index') }}" class="ph-btn ph-gold">استكشف الفعاليات الآن <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"/></svg></a>
+ @if(auth()->user()?->isAdmin())<a href="{{ route('admin.events.create') }}" class="ph-btn ph-outline"><svg class="i"><use href="{{ asset('icons.svg') }}#plus"/></svg> إنشاء فعالية</a>@elseif(auth()->guest())<a href="{{ route('register') }}" class="ph-btn ph-outline"><svg class="i"><use href="{{ asset('icons.svg') }}#plus"/></svg> إنشاء حساب</a>@endif
+ </div></div><img src="{{ asset('images/premium-ticket.svg') }}" alt="" width="480" height="220" loading="lazy"></div></section>
 @endsection

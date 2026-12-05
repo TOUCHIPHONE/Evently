@@ -3,13 +3,18 @@ namespace App\Http\Controllers;
 use App\Models\Event;use App\Models\Category;
 use Illuminate\Http\Request;
 class PublicEventController extends Controller {
- public function home(){return view('public.home',[
-   'featured'=>Event::visible()->with('category')->orderBy('starts_at')->take(6)->get(),
-   'courses'=>Event::visible()->with('category')->where('type','course')->orderBy('starts_at')->take(3)->get(),
-   'workshops'=>Event::visible()->with('category')->where('type','workshop')->orderBy('starts_at')->take(3)->get(),
-   'publicEvents'=>Event::visible()->with('category')->where('type','event')->orderBy('starts_at')->take(3)->get(),
-   'total'=>Event::visible()->count(),'categories'=>Category::withCount('events')->orderBy('name')->get()
- ]);}
+ public function home(Request $r){
+   $type=$r->query('type','all');
+   if(!in_array($type,['all','event','workshop','course'],true))$type='all';
+   $query=Event::visible()->with('category')->withCount(['registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed')])
+     ->orderByRaw('CASE WHEN starts_at >= ? AND registration_ends_at >= ? THEN 0 ELSE 1 END',[now(),now()])->orderByDesc('starts_at');
+   if($type==='all'){
+     $featured=collect(['course','workshop','event'])->map(fn($kind)=>(clone $query)->where('type',$kind)->first())->filter()->values();
+     if($featured->count()<3)$featured=$featured->concat((clone $query)->whereNotIn('id',$featured->pluck('id'))->take(3-$featured->count())->get());
+   }else{$featured=(clone $query)->where('type',$type)->take(3)->get();}
+   $favoriteIds=$r->user()?->isParticipant()?$r->user()->favorites()->whereIn('event_id',$featured->pluck('id'))->pluck('event_id')->all():[];
+   return view('public.home',compact('featured','type','favoriteIds'));
+ }
  public function index(Request $r){
    $events=Event::visible()->with('category')->withCount(['registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed')]);
    if($search=trim((string)$r->query('q',''))) $events->where(fn($q)=>$q->where('title','like','%'.$search.'%')->orWhere('description','like','%'.$search.'%'));
