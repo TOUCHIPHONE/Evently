@@ -40,7 +40,7 @@
   }
   input.insertAdjacentElement('afterend',box);input.type='hidden';input.required=false;
   [day,hour,minute,period].forEach(control=>control.addEventListener('change',changed));
-  editors.set(input,{fill});fill();
+  editors.set(input,{fill,day});fill();
  }
  function set(input,value){if(!input)return;input.value=value;editors.get(input)?.fill()}
  function syncSession(){
@@ -55,6 +55,7 @@
   if(!can)auto.checked=false;
   const enabled=can&&auto.checked;
   holder.hidden=enabled;
+  for(const [input,editor] of editors){if(holder.contains(input))editor.day.required=!enabled;}
   // Do not hide the add button: it is the shortcut to a multi-session schedule.
   if(enabled)syncSession();
  }
