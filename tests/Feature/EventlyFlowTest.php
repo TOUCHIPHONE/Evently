@@ -62,4 +62,32 @@ class EventlyFlowTest extends TestCase {
   $this->event->organizers()->attach($organizer);
   $this->actingAs($organizer)->get(route('checkin.form',['token'=>$reg->token()]))->assertOk();
  }
+
+ public function test_manual_checkin_is_authorized_and_cannot_duplicate_qr():void{
+  $this->actingAs($this->participant)->post(route('events.register',$this->event));
+  $reg=Registration::firstOrFail();$session=$this->event->sessions()->first();
+  $session->update(['starts_at'=>now()->subMinutes(10),'ends_at'=>now()->addHour()]);
+  $data=['event_session_id'=>$session->id];
+  $this->actingAs($this->participant)->post(route('checkin.manual',$reg),$data)->assertForbidden();
+  $organizer=User::create(['name'=>'Other organizer','email'=>'org-manual@example.org','password'=>'secure-password','role_id'=>Role::where('slug','organizer')->first()->id]);
+  $this->actingAs($organizer)->get(route('checkin.form',['event_id'=>$this->event->id]))->assertForbidden();
+  $this->actingAs($organizer)->post(route('checkin.manual',$reg),$data)->assertForbidden();
+  $this->event->organizers()->attach($organizer);
+  $this->actingAs($organizer)->get(route('checkin.form',['event_id'=>$this->event->id]))->assertOk()->assertSee('موافقة على الحضور');
+  $this->actingAs($organizer)->post(route('checkin.manual',$reg),$data)->assertSessionHas('success');
+  $this->actingAs($this->admin)->post(route('checkin.manual',$reg),$data)->assertSessionHas('info');
+  $this->actingAs($this->admin)->post(route('checkin.store'),$data+['token'=>$reg->token()])->assertSessionHas('info');
+  $this->assertDatabaseCount('attendances',1);
+  $this->assertDatabaseHas('attendances',['registration_id'=>$reg->id,'checked_in_by'=>$organizer->id]);
+ }
+ public function test_manual_checkin_rejects_early_and_cancelled_registrations():void{
+  $this->actingAs($this->participant)->post(route('events.register',$this->event));
+  $reg=Registration::firstOrFail();$session=$this->event->sessions()->first();
+  $data=['event_session_id'=>$session->id];
+  $this->actingAs($this->admin)->post(route('checkin.manual',$reg),$data)->assertSessionHasErrors('event_session_id');
+  $reg->update(['status'=>'cancelled']);
+  $session->update(['starts_at'=>now()->subMinute(),'ends_at'=>now()->addHour()]);
+  $this->actingAs($this->admin)->post(route('checkin.manual',$reg),$data)->assertSessionHasErrors('registration');
+  $this->assertDatabaseCount('attendances',0);
+ }
 }

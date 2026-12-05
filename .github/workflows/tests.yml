@@ -15,8 +15,12 @@ jobs:
           php-version: '8.2'
           extensions: mbstring, gd, pdo_sqlite, fileinfo, dom, xml
           coverage: none
+      - name: Validate Composer lock
+        run: composer validate --no-check-publish
       - uses: ramsey/composer-install@v3
       - name: App key
         run: cp .env.example .env && php artisan key:generate
+      - name: Check JavaScript syntax
+        run: node --check public/js/evently.js && node --check public/js/schedule-editor.js
       - name: Test
         run: php artisan test

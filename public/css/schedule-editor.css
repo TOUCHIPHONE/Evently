@@ -1,0 +1,18 @@
+
+.schedule-field{display:grid;gap:8px;min-width:0;font-weight:600}
+.schedule-quick{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--border);background:var(--soft);border-radius:14px}
+.schedule-quick span{font-size:.85rem;color:var(--muted)}
+.schedule-editor{display:grid;gap:8px;border:1px solid var(--border);background:var(--surface);padding:12px;border-radius:14px;min-width:0}
+.schedule-editor input,.schedule-editor select{width:100%;min-width:0;margin:0}
+.schedule-editor label{display:grid;gap:4px;font-size:.78rem;color:var(--muted)}
+.schedule-editor .schedule-time{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;direction:ltr}
+.schedule-editor .schedule-time label{direction:rtl}
+.schedule-summary{font-size:.83rem;color:var(--primary);background:var(--soft);border-radius:8px;padding:7px 9px;min-height:30px;overflow-wrap:anywhere}
+.schedule-auto{border:1px solid var(--border);background:var(--soft);padding:12px;border-radius:12px;margin:10px 0}
+.schedule-auto label{display:flex;align-items:center;gap:8px}
+.schedule-auto input{width:auto}
+.schedule-auto[hidden],#sessionFields[hidden],#addSession[hidden]{display:none!important}
+#sessionFields .session-form-row:has(.schedule-editor){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;padding:12px;border:1px solid var(--border);border-radius:14px;align-items:start}
+#sessionFields .session-form-row:has(.schedule-editor) .session-label,#sessionFields .session-form-row:has(.schedule-editor) input[name$="[title]"]{grid-column:1/-1}
+#sessionFields .session-form-row:has(.schedule-editor) .remove-session{align-self:center}
+@media(max-width:760px){#sessionFields .session-form-row:has(.schedule-editor){grid-template-columns:minmax(0,1fr) 34px}#sessionFields .schedule-editor{grid-column:1/-1}.schedule-quick{gap:6px}}
