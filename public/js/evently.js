@@ -23,7 +23,7 @@
   });
   const add=document.getElementById('addSession');
   if(add)add.addEventListener('click',()=>{
-    const holder=document.getElementById('sessionFields');const index=Number(holder.dataset.nextIndex??holder.children.length);holder.dataset.nextIndex=String(index+1);
+    const holder=document.getElementById('sessionFields');const used=[...holder.querySelectorAll('input[name^="sessions["]')].map(input=>Number(input.name.match(/^sessions\[(\d+)\]/)?.[1]??-1));const index=Math.max(Number(holder.dataset.nextIndex??0),...used.map(i=>i+1));holder.dataset.nextIndex=String(index+1);
     const div=document.createElement('div');div.className='session-form-row';
     const label=document.createElement('span');label.className='session-label';label.textContent='جلسة '+(index+1);div.appendChild(label);
     [['title','text','عنوان الجلسة'],['starts_at','datetime-local',''],['ends_at','datetime-local','']].forEach(([name,type,placeholder])=>{
