@@ -262,4 +262,16 @@ class EventlyProTest extends TestCase
   $this->get(route('admin.reports.export.events',['type'=>'workshop']))->assertOk()->assertDownload('evently-events.csv');
   $this->actingAs($this->participant)->get(route('admin.reports.export.events'))->assertForbidden();
  }
+
+ public function test_public_detail_design_supports_all_event_types_and_real_booking_state():void {
+  foreach(['course','workshop','event'] as $type){
+   $this->event->update(['type'=>$type]);
+   $this->get(route('events.show',$this->event->slug))->assertOk()->assertSee('pd-'.$type,false)->assertSee('detail-'.$type.'.svg')->assertSee('Main session')->assertSee('Hall A')->assertSee('0 / 10')->assertDontSee('class="sidebar"',false);
+  }
+  $this->actingAs($this->participant)->get(route('events.show',$this->event->slug))->assertOk()->assertSee('التسجيل في الفعالية');
+  $this->post(route('events.register',$this->event))->assertRedirect(route('my.registrations'));
+  $this->get(route('events.show',$this->event->slug))->assertOk()->assertSee('1 / 10')->assertSee('عرض تذكرتي');
+  $this->event->update(['status'=>'draft']);
+  $this->get(route('events.show',$this->event->slug))->assertNotFound();
+ }
 }

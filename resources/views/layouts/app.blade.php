@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="{{ asset('css/admin-reference.css') }}?v=3">
 <link rel="stylesheet" href="{{ asset('css/admin-approved.css') }}?v=1">
 @stack('styles')
-</head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
+</head><body class="{{ request()->routeIs('home') ? 'premium-home' : (request()->routeIs('events.show')?'premium-detail':'') }}">
 @php
   // Check-in is part of the authorized user's dashboard, not the public site layout.
   $checkinArea = request()->routeIs('checkin.*');
@@ -53,7 +53,10 @@
 @endauth
 </nav><div class="nav-cta"><button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تبديل المظهر"><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button>
 @guest<a href="{{ route('login') }}" class="text-link">دخول</a><a href="{{ route('register') }}" class="btn btn-dark btn-sm">إنشاء حساب <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a>
-@else<a href="{{ route('profile') }}" class="avatar avatar-nav" title="حسابي">{{ mb_substr(auth()->user()->name,0,1) }}</a><form action="{{ route('logout') }}" method="post">@csrf<button class="text-link logout-link" type="submit">خروج</button></form>@endguest
+@else
+@if(request()->routeIs('events.show'))<a class="icon-button pd-header-bell" href="{{ route('notifications.index') }}" aria-label="الإشعارات"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"/></svg>@php $detailUnread=auth()->user()->alerts()->whereNull('read_at')->count(); @endphp @if($detailUnread>0)<span>{{ min(99,$detailUnread) }}{{ $detailUnread>99?'+':'' }}</span>@endif</a>
+@endif
+<a href="{{ route('profile') }}" class="avatar avatar-nav" title="حسابي">{{ mb_substr(auth()->user()->name,0,1) }}</a><form action="{{ route('logout') }}" method="post">@csrf<button class="text-link logout-link" type="submit">خروج</button></form>@endguest
 <button type="button" aria-label="القائمة" class="icon-button mobile-menu" onclick="document.getElementById('siteNav').classList.toggle('open')"><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button></div>
 </div></header><main>@include('partials.flash')@yield('content')</main><footer class="footer"><div class="container footer-inner"><a class="brand" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span>evently<span class="brand-dot">.</span></a><span>مكان واحد لتجارب تستحق الحضور.</span><small>© {{ date('Y') }} Evently · مشروع تخرج IT</small></div></footer>
 @endif

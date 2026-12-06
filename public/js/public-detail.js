@@ -1,0 +1,1 @@
+(()=>{const b=document.querySelector('[data-detail-copy]'),s=document.querySelector('.pd-copy-result');if(!b||!s)return;b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.detailCopy);s.textContent='تم نسخ الرابط بنجاح.'}catch(e){s.textContent='انسخ الرابط من شريط عنوان المتصفح.'}})})();

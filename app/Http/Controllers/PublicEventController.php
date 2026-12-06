@@ -24,7 +24,7 @@ class PublicEventController extends Controller {
    return view('public.events',['events'=>$events->orderBy('starts_at')->paginate(9)->withQueryString(),'categories'=>Category::orderBy('name')->get()]);
  }
  public function show(Event $event){abort_unless($event->status==='published',404);
-   return view('public.show',['event'=>$event->load(['category','sessions','organizers']),
+   return view('public.show',['event'=>$event->load(['category','sessions','organizers'])->loadCount(['registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed')]),
     'myRegistration'=>auth()->check()?auth()->user()->registrations()->where('event_id',$event->id)->first():null,
     'isFavorite'=>auth()->check() && auth()->user()->favorites()->where('event_id',$event->id)->exists(),
     'myRating'=>auth()->check()?auth()->user()->ratings()->where('event_id',$event->id)->first():null,
