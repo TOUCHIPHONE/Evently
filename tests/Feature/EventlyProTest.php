@@ -232,4 +232,23 @@ class EventlyProTest extends TestCase
   $this->get(route('admin.users.index',['role'=>'participant']))->assertOk()->assertSee($this->participant->email)->assertDontSee($this->organizer->email);
   $this->get(route('admin.reports.index'))->assertOk()->assertSee('تطور التسجيلات والحضور');
  }
+
+ public function test_attendance_has_single_sidebar_entry_and_internal_navigation():void {
+  $this->event->organizers()->attach($this->organizer);
+  foreach([$this->admin,$this->organizer] as $staff){
+   $this->actingAs($staff);
+   foreach(['checkin.form','pro.live','pro.attendance'] as $route){
+    $response=$this->get(route($route,['event_id'=>$this->event->id]))->assertOk()->assertSee('studio-attendance-nav',false);
+    $html=$response->getContent();
+    preg_match('/<nav class="sidenav"[^>]*>(.*?)<\/nav>/s',$html,$matches);
+    $this->assertNotEmpty($matches);
+    $this->assertSame(1,substr_count($matches[1],route('checkin.form')));
+    $this->assertStringNotContainsString(route('pro.live'),$matches[1]);
+    $this->assertStringNotContainsString(route('pro.attendance'),$matches[1]);
+    $this->assertStringContainsString('class="active" href="'.route('checkin.form').'"',$matches[1]);
+   }
+  }
+  $this->actingAs($this->participant)->get(route('checkin.form'))->assertForbidden();
+  $this->get(route('pro.attendance'))->assertForbidden();
+ }
 }

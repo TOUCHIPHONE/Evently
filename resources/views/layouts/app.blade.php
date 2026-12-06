@@ -8,7 +8,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
 <link rel="stylesheet" href="{{ asset('css/admin-studio.css') }}?v=2">
 <link rel="stylesheet" href="{{ asset('css/admin-pages.css') }}?v=2">
-<link rel="stylesheet" href="{{ asset('css/admin-reference.css') }}?v=2">
+<link rel="stylesheet" href="{{ asset('css/admin-reference.css') }}?v=3">
 @stack('styles')
 </head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
 @php
@@ -37,9 +37,7 @@
 @else
 <a class="{{ request()->routeIs('organizer.index')?'active':'' }}" href="{{ route('organizer.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"></use></svg> فعالياتي</a>
 @endif
-<a class="{{ request()->routeIs('checkin.*')?'active':'' }}" href="{{ route('checkin.form') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#scan"></use></svg> تسجيل الحضور</a>
-<a class="studio-extra-nav {{ request()->routeIs('pro.live*')?'active':'' }}" href="{{ route('pro.live') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#check"></use></svg> الحضور المباشر</a>
-<a class="studio-extra-nav {{ request()->routeIs('pro.attendance')?'active':'' }}" href="{{ route('pro.attendance') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"></use></svg> مركز الحضور</a>
+<a class="{{ request()->routeIs('checkin.*','pro.live*','pro.attendance','pro.display')?'active':'' }}" href="{{ route('checkin.form') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#scan"></use></svg> تسجيل الحضور</a>
 </nav><div class="sidebar-end"><img class="studio-sidebar-art" src="{{ asset('images/premium-ticket.svg') }}" alt="" aria-hidden="true"><div class="tiny-note">نظام إدارة حديث وعملي<br>مصمم خصيصًا لجامعتك.</div><a href="{{ route('home') }}" class="side-back"><svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg> عرض الموقع</a></div>
 </aside><button type="button" class="studio-backdrop" aria-label="إغلاق القائمة" hidden></button>
 <div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" type="button" aria-label="القائمة" aria-controls="sidebar" aria-expanded="false" data-studio-menu><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، {{ auth()->user()->name }} <span class="wave">✦</span></div></div><div class="top-actions"><button type="button" class="icon-button theme-toggle" aria-label="تبديل المظهر" data-theme-toggle><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button><a class="icon-button" title="الإشعارات" href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg>@php $unread=auth()->user()->alerts()->whereNull('read_at')->count(); @endphp @if($unread>0)<span class="studio-notification-count">{{ $unread>99?'99+':$unread }}</span>@endif</a><a class="avatar" href="{{ route('profile') }}" title="الملف الشخصي">{{ mb_substr(auth()->user()->name,0,1) }}</a></div></header>

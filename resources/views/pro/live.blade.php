@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('title','الحضور المباشر')
 @section('content')
-<div class="dashboard-heading"><div><span class="section-kicker">EVENTLY PRO / LIVE</span><h1>الحضور المباشر</h1><p>مراقبة حضور الورش مباشرة وتحديث الأرقام كل 10 ثوانٍ دون كشف بيانات خاصة.</p></div><a href="{{ route('checkin.form') }}" class="btn btn-primary">مسح رمز QR</a></div>
+@include('partials.attendance-navigation')
+<div class="dashboard-heading"><div><span class="section-kicker">EVENTLY PRO / LIVE</span><h1>الحضور المباشر</h1><p>مراقبة حضور الورش مباشرة وتحديث الأرقام كل 10 ثوانٍ دون كشف بيانات خاصة.</p></div></div>
 <section class="panel form-panel" style="margin-bottom:22px"><form method="get" action="{{ route('pro.live') }}" class="stack-form"><label>اختر الفعالية<select name="event_id" onchange="this.form.submit()">@forelse($events as $row)<option value="{{ $row->id }}" @selected($event?->id===$row->id)>{{ $row->title }} — {{ $row->starts_at->format('Y/m/d') }}</option>@empty<option value="">لا توجد فعاليات</option>@endforelse</select></label></form></section>
 @if($event)
 <div class="pro-live" data-live-url="{{ route('pro.live.data',['event_id'=>$event->id]) }}">
