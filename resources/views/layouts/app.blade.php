@@ -8,7 +8,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
 <link rel="stylesheet" href="{{ asset('css/admin-studio.css') }}?v=2">
 <link rel="stylesheet" href="{{ asset('css/admin-pages.css') }}?v=2">
-<link rel="stylesheet" href="{{ asset('css/admin-reference.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('css/admin-reference.css') }}?v=2">
 @stack('styles')
 </head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
 @php
@@ -42,7 +42,7 @@
 <a class="studio-extra-nav {{ request()->routeIs('pro.attendance')?'active':'' }}" href="{{ route('pro.attendance') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"></use></svg> مركز الحضور</a>
 </nav><div class="sidebar-end"><img class="studio-sidebar-art" src="{{ asset('images/premium-ticket.svg') }}" alt="" aria-hidden="true"><div class="tiny-note">نظام إدارة حديث وعملي<br>مصمم خصيصًا لجامعتك.</div><a href="{{ route('home') }}" class="side-back"><svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg> عرض الموقع</a></div>
 </aside><button type="button" class="studio-backdrop" aria-label="إغلاق القائمة" hidden></button>
-<div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" type="button" aria-label="القائمة" aria-controls="sidebar" aria-expanded="false" data-studio-menu><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، {{ auth()->user()->name }} <span class="wave">✦</span></div></div><div class="top-actions"><button type="button" class="icon-button theme-toggle" aria-label="تبديل المظهر" data-theme-toggle><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button><a class="icon-button" title="الإشعارات" href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg></a><a class="avatar" href="{{ route('profile') }}" title="الملف الشخصي">{{ mb_substr(auth()->user()->name,0,1) }}</a></div></header>
+<div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" type="button" aria-label="القائمة" aria-controls="sidebar" aria-expanded="false" data-studio-menu><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، {{ auth()->user()->name }} <span class="wave">✦</span></div></div><div class="top-actions"><button type="button" class="icon-button theme-toggle" aria-label="تبديل المظهر" data-theme-toggle><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button><a class="icon-button" title="الإشعارات" href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg>@php $unread=auth()->user()->alerts()->whereNull('read_at')->count(); @endphp @if($unread>0)<span class="studio-notification-count">{{ $unread>99?'99+':$unread }}</span>@endif</a><a class="avatar" href="{{ route('profile') }}" title="الملف الشخصي">{{ mb_substr(auth()->user()->name,0,1) }}</a></div></header>
 <main class="workspace-content">@include('partials.flash')@yield('content')</main></div></div>
 @else
 <header class="site-header"><div class="container nav-inner">
@@ -61,7 +61,7 @@
 <script src="{{ asset('js/evently.js') }}" defer></script>
 @if($workspace)
 <script src="{{ asset('js/admin-studio.js') }}?v=1" defer></script>
-<script src="{{ asset('js/admin-pages.js') }}?v=1" defer></script>
+<script src="{{ asset('js/admin-pages.js') }}?v=2" defer></script>
 @endif
 @stack('scripts')
 </body></html>
