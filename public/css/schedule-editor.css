@@ -16,3 +16,13 @@
 #sessionFields .session-form-row:has(.schedule-editor) .session-label,#sessionFields .session-form-row:has(.schedule-editor) input[name$="[title]"]{grid-column:1/-1}
 #sessionFields .session-form-row:has(.schedule-editor) .remove-session{align-self:center}
 @media(max-width:760px){#sessionFields .session-form-row:has(.schedule-editor){grid-template-columns:minmax(0,1fr) 34px}#sessionFields .schedule-editor{grid-column:1/-1}.schedule-quick{gap:6px}}
+
+/* Highlight only the invalid date editor; retain readable Arabic feedback. */
+#eventForm .schedule-invalid{border:1.5px solid #dc2626!important;background:#fff5f5!important;box-shadow:0 0 0 3px #dc262612;scroll-margin-top:110px}
+#eventForm .schedule-editor.schedule-invalid input,#eventForm .schedule-editor.schedule-invalid select{border-color:#e05a5a!important}
+#eventForm .schedule-editor.schedule-invalid .schedule-summary{background:#fee2e2;color:#991b1b}
+#eventForm .schedule-error{display:block;color:#b91c1c;font-size:.82rem;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+#eventForm .schedule-error[hidden]{display:none!important}
+[data-theme=dark] #eventForm .schedule-invalid{background:#3c2428!important;border-color:#f87171!important}
+[data-theme=dark] #eventForm .schedule-error{color:#fca5a5}
+[data-theme=dark] #eventForm .schedule-editor.schedule-invalid .schedule-summary{background:#512c32;color:#fecaca}

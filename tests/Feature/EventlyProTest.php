@@ -299,4 +299,17 @@ class EventlyProTest extends TestCase
   \Illuminate\Support\Facades\Storage::disk('public')->assertExists($logo);
   $this->actingAs($this->participant)->put(route('admin.events.update',$this->event),$data)->assertForbidden();
  }
+
+ public function test_invalid_event_dates_show_arabic_inline_errors():void {
+  $s=$this->event->sessions()->firstOrFail();
+  $start=$this->event->starts_at;
+  $data=$this->event->only(['title','type','category_id','description','location','capacity','certificate_threshold','status']);
+  $data+=['starts_at'=>$start->format('Y-m-d\\TH:i'),'ends_at'=>$this->event->ends_at->format('Y-m-d\\TH:i'),'registration_ends_at'=>$this->event->registration_ends_at->format('Y-m-d\\TH:i'),'cancellation_ends_at'=>$start->copy()->addHour()->format('Y-m-d\\TH:i'),'sessions'=>[['id'=>$s->id,'title'=>$s->title,'starts_at'=>$s->starts_at->format('Y-m-d\\TH:i'),'ends_at'=>$s->ends_at->format('Y-m-d\\TH:i')]]];
+  $edit=route('admin.events.edit',$this->event);
+  $this->actingAs($this->admin)->from($edit)->put(route('admin.events.update',$this->event),$data)->assertRedirect($edit)->assertSessionHasErrors('cancellation_ends_at');
+  $this->get($edit)->assertOk()->assertSee('يجب أن يكون آخر موعد لإلغاء الحجز قبل بداية الفعالية أو مساوياً لها.')->assertSee('class="schedule-invalid" aria-invalid="true"',false);
+  $data['cancellation_ends_at']=null;$data['sessions'][0]['ends_at']=$start->copy()->addDay()->format('Y-m-d\\TH:i');
+  $this->from($edit)->put(route('admin.events.update',$this->event),$data)->assertRedirect($edit)->assertSessionHasErrors('sessions.0.ends_at');
+  $this->get($edit)->assertOk()->assertSee('يجب ألا يتجاوز انتهاء الجلسة نهاية الفعالية.')->assertSee('schedule-error-session-0-ends_at');
+ }
 }
