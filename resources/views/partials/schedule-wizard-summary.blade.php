@@ -1,0 +1,5 @@
+<section class="wizard-summary" hidden data-wizard-summary><div class="wizard-summary-heading"><div><h2>ملخص التواريخ</h2><p>الجدول الزمني للنشاط</p></div><img src="{{ asset('images/schedule-wizard.svg') }}" alt="" width="116" height="84"></div><div class="wizard-timeline">
+@foreach([['registration_ends_at','ticket','آخر موعد للتسجيل'],['cancellation_ends_at','close','آخر موعد لإلغاء الحجز'],['starts_at','calendar','بداية النشاط'],['ends_at','calendar-check','نهاية النشاط']] as [$key,$icon,$label])
+<div class="wizard-timeline-item" data-summary-row="{{ $key }}"><span class="wizard-timeline-icon"><svg class="i" aria-hidden="true"><use href="{{ asset('icons.svg') }}#{{ $icon }}"/></svg></span><div><strong>{{ $label }}</strong><span data-summary-value="{{ $key }}">لم يتم تحديد موعد</span></div></div>
+@endforeach
+</div><div class="wizard-summary-duration"><svg class="i"><use href="{{ asset('icons.svg') }}#clock"/></svg><strong>مدة النشاط</strong><b data-wizard-duration>—</b></div></section>
