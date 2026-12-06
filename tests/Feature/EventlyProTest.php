@@ -213,7 +213,7 @@ class EventlyProTest extends TestCase
     public function test_admin_studio_uses_real_data_and_calendar_filters(): void
     {
         $this->actingAs($this->admin)->get(route('admin.dashboard'))
-            ->assertOk()->assertSee('كل التفاصيل')->assertSee('studio-hero.svg')
+            ->assertOk()->assertSee('لوحة إدارة Evently')->assertSee('studio-hero.svg')
             ->assertSee($this->event->title)->assertDontSee('تحليلات Pro')->assertDontSee('مساعد إعداد الورش');
         $this->get(route('admin.dashboard',['type'=>'course']))->assertOk()->assertDontSee($this->event->title);
         $this->get(route('admin.dashboard',['month'=>$this->event->starts_at->format('Y-m'),'day'=>$this->event->starts_at->format('Y-m-d')]))
@@ -230,7 +230,7 @@ class EventlyProTest extends TestCase
   $this->get(route('admin.events.index',['type'=>'course']))->assertOk()->assertDontSee($this->event->title);
   $this->get(route('admin.events.index',['q'=>$this->event->title]))->assertOk()->assertSee($this->event->title);
   $this->get(route('admin.users.index',['role'=>'participant']))->assertOk()->assertSee($this->participant->email)->assertDontSee($this->organizer->email);
-  $this->get(route('admin.reports.index'))->assertOk()->assertSee('تطور التسجيلات والحضور');
+  $this->get(route('admin.reports.index'))->assertOk()->assertSee('إجمالي التسجيلات');
  }
 
  public function test_attendance_has_single_sidebar_entry_and_internal_navigation():void {
@@ -250,5 +250,16 @@ class EventlyProTest extends TestCase
   }
   $this->actingAs($this->participant)->get(route('checkin.form'))->assertForbidden();
   $this->get(route('pro.attendance'))->assertForbidden();
+ }
+
+ public function test_approved_admin_layouts_filter_and_switch_views():void {
+  $this->actingAs($this->admin);
+  $this->get(route('admin.events.index'))->assertOk()->assertSee('approved-event-grid',false)->assertSee($this->event->title);
+  $this->get(route('admin.events.index',['view'=>'list','per_page'=>5]))->assertOk()->assertSee('approved-table-wrap',false);
+  $this->get(route('admin.dashboard',['type'=>'course','view'=>'grid']))->assertOk()->assertDontSee($this->event->title);
+  $this->get(route('admin.events.index',['from'=>$this->event->starts_at->copy()->addDays(2)->toDateString()]))->assertOk()->assertDontSee($this->event->title);
+  $this->get(route('admin.reports.index',['type'=>'course']))->assertOk()->assertDontSee($this->event->title);
+  $this->get(route('admin.reports.export.events',['type'=>'workshop']))->assertOk()->assertDownload('evently-events.csv');
+  $this->actingAs($this->participant)->get(route('admin.reports.export.events'))->assertForbidden();
  }
 }

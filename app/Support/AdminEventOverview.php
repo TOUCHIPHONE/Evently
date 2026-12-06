@@ -7,7 +7,7 @@ use Carbon\Carbon;
 
 class AdminEventOverview {
  public static function filters(Request $r):array {
-  return $r->validate(['q'=>'nullable|string|max:120','type'=>'nullable|in:all,event,workshop,course','status'=>'nullable|in:draft,published,cancelled,completed','category_id'=>'nullable|integer|exists:categories,id','organizer_id'=>'nullable|integer|exists:users,id','from'=>'nullable|date_format:Y-m-d','to'=>'nullable|date_format:Y-m-d|after_or_equal:from','view'=>'nullable|in:grid,list','per_page'=>'nullable|integer|in:5,10,15,20,50']);
+  return $r->validate(['q'=>'nullable|string|max:120','type'=>'nullable|in:all,event,workshop,course','status'=>'nullable|in:draft,published,cancelled,completed','category_id'=>'nullable|integer|exists:categories,id','organizer_id'=>'nullable|integer|exists:users,id','from'=>'nullable|date_format:Y-m-d','to'=>'nullable|date_format:Y-m-d'.($r->filled('from')?'|after_or_equal:from':''),'view'=>'nullable|in:grid,list','per_page'=>'nullable|integer|in:5,10,15,20,50']);
  }
  public static function query(array $v=[]):Builder {
   $q=Event::query();
