@@ -80,6 +80,7 @@ Route::middleware(['auth','active'])->group(function(){
   Route::get('/reports',[Admin\ReportController::class,'index'])->name('reports.index');
   Route::get('/certificates/studio',[ProController::class,'studio'])->name('pro.studio');
   Route::put('/certificates/studio',[ProController::class,'saveStudio'])->name('pro.studio.save');
+  Route::get('/reports/export-events',[Admin\ReportController::class,'exportEvents'])->name('reports.export.events');
   Route::get('/reports/export',[Admin\ReportController::class,'export'])->name('reports.export');
   Route::get('/reports/export-excel',[Admin\ReportController::class,'exportExcel'])->name('reports.export.excel');
   Route::get('/reports/export-pdf',[Admin\ReportController::class,'exportPdf'])->name('reports.export.pdf');

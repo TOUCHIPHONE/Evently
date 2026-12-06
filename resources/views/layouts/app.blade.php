@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ asset('css/admin-studio.css') }}?v=2">
 <link rel="stylesheet" href="{{ asset('css/admin-pages.css') }}?v=2">
 <link rel="stylesheet" href="{{ asset('css/admin-reference.css') }}?v=3">
+<link rel="stylesheet" href="{{ asset('css/admin-approved.css') }}?v=1">
 @stack('styles')
 </head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
 @php
@@ -20,7 +21,7 @@
   $workspace = $adminArea || $organizerArea;
 @endphp
 @if($workspace)
-<div class="workspace admin-studio {{ request()->routeIs('admin.dashboard') ? 'studio-dashboard' : '' }}">
+<div class="workspace admin-studio {{ request()->routeIs('admin.dashboard') ? 'studio-dashboard' : '' }} {{ request()->routeIs('admin.dashboard','admin.events.index','admin.reports.index') ? 'approved-studio' : '' }}">
 <aside class="sidebar" id="sidebar">
 <a class="brand brand-sidebar" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span><span>evently <small>{{ $adminArea ? 'ADMIN STUDIO' : 'ORGANIZER STUDIO' }}</small></span></a>
 <div class="side-label">{{ $adminArea ? 'لوحة الإدارة' : 'لوحة المنظم' }}</div>
