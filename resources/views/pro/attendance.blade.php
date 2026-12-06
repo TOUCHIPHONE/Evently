@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','مركز إدارة الحضور')
 @section('content')
+@include('partials.attendance-navigation')
 <div class="dashboard-heading"><div><span class="section-kicker">EVENTLY PRO / ATTENDANCE</span><h1>مركز الحضور والغياب</h1><p>سجلات الحضور الموثقة، مع صلاحيات المدير والمنظم حسب الفعاليات المسندة.</p></div><a class="btn btn-primary" href="{{ route('checkin.form') }}">تسجيل الحضور</a></div>
 <section class="panel form-panel" style="margin-bottom:20px"><form method="get" action="{{ route('pro.attendance') }}" class="stack-form"><label>اختر فعالية<select name="event_id">@forelse($events as $item)<option value="{{ $item->id }}" @selected($event?->id===$item->id)>{{ $item->title }}</option>@empty<option value="">لا توجد فعاليات</option>@endforelse</select></label><label>ابحث باسم المشارك<input name="q" maxlength="80" value="{{ request('q') }}" placeholder="الاسم الكامل"></label><label>حالة الحضور<select name="status"><option value="all">الكل</option><option value="present" @selected(request('status')==='present')>حضر</option><option value="absent" @selected(request('status')==='absent')>لم يحضر بعد</option></select></label><button class="btn btn-primary" type="submit">عرض النتائج</button></form></section>
 @if($event && $registrations)
