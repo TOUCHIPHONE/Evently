@@ -25,6 +25,21 @@
   time.append(hLabel,mLabel,pLabel);
   const summary=document.createElement('div');summary.className='schedule-summary';summary.setAttribute('aria-live','polite');
   box.append(label,time,summary);
+  let error=input.nextElementSibling;
+  if(!error?.classList.contains('schedule-error')){
+   error=document.createElement('span');error.className='schedule-error';error.hidden=true;error.setAttribute('role','alert');
+   error.id='schedule-error-'+input.name.replace(/[^a-zA-Z0-9_-]/g,'-')+'-'+editors.size;
+  }
+  const controls=[day,hour,minute,period];
+  function mark(message){
+   error.textContent=message;error.hidden=!message;
+   box.classList.toggle('schedule-invalid',!!message);
+   for(const control of controls){
+    if(message)control.setAttribute('aria-invalid','true');else control.removeAttribute('aria-invalid');
+    control.setAttribute('aria-describedby',error.id);
+   }
+  }
+  mark(error.textContent.trim());box.append(error);
   if(!required){const clear=document.createElement('button');clear.type='button';clear.className='btn btn-outline btn-sm';clear.textContent='مسح الموعد';clear.addEventListener('click',()=>{day.value='';changed()});box.append(clear)}
   function render(){
    const date=parse(input.value);
@@ -40,7 +55,22 @@
   }
   input.insertAdjacentElement('afterend',box);input.type='hidden';input.required=false;
   [day,hour,minute,period].forEach(control=>control.addEventListener('change',changed));
-  editors.set(input,{fill,day});fill();
+  editors.set(input,{fill,day,mark,box});fill();
+ }
+ function validateDates(){
+  const s=start.value,e=end.value;
+  const mark=(input,message)=>{if(input)editors.get(input)?.mark(message)};
+  const cancellation=form.elements.cancellation_ends_at;
+  mark(start,s?'':'حدد تاريخ ووقت بداية الفعالية.');
+  mark(end,!e?'حدد تاريخ ووقت نهاية الفعالية.':s&&e<=s?'يجب أن يكون تاريخ ووقت نهاية الفعالية بعد بدايتها.':'');
+  mark(registration,!registration.value?'حدد آخر موعد للتسجيل.':s&&registration.value>s?'يجب أن يكون آخر موعد للتسجيل قبل بداية الفعالية أو مساوياً لها.':'');
+  mark(cancellation,s&&cancellation.value>s?'يجب أن يكون آخر موعد لإلغاء الحجز قبل بداية الفعالية أو مساوياً لها.':'');
+  for(const row of holder.children){
+   const a=row.querySelector('input[name$="[starts_at]"]'),b=row.querySelector('input[name$="[ends_at]"]');
+   if(!a||!b)continue;
+   mark(a,!a.value?'حدد تاريخ ووقت بداية الجلسة.':(s&&a.value<s)||(e&&a.value>=e)?'يجب أن تكون بداية الجلسة ضمن فترة الفعالية.':'');
+   mark(b,!b.value?'حدد تاريخ ووقت نهاية الجلسة.':a.value&&b.value<=a.value?'يجب أن يكون انتهاء الجلسة بعد بدايتها.':e&&b.value>e?'يجب ألا يتجاوز انتهاء الجلسة نهاية الفعالية.':'');
+  }
  }
  function set(input,value){if(!input)return;input.value=value;editors.get(input)?.fill()}
  function syncSession(){
@@ -67,16 +97,17 @@
   const old=parse(previousStart),oldEnd=parse(end.value);
   if(autoEnd&&start.value){const minutes=old&&oldEnd&&!isNaN(old)&&!isNaN(oldEnd)?Math.max(1,(oldEnd-old)/60000):120;set(end,shift(start.value,minutes))}
   if(autoRegistration&&start.value)set(registration,shift(start.value,-60));
-  previousStart=start.value;syncSession();
+  previousStart=start.value;syncSession();validateDates();
  });
- end.addEventListener('change',()=>{autoEnd=false;syncSession()});
- registration.addEventListener('change',()=>{autoRegistration=false});
+ end.addEventListener('change',()=>{autoEnd=false;syncSession();validateDates()});
+ registration.addEventListener('change',()=>{autoRegistration=false;validateDates()});
+ form.addEventListener('change',event=>{if(editors.has(event.target))validateDates()});
  document.querySelectorAll('[data-date-quick]').forEach(button=>button.addEventListener('click',()=>{
   const value=button.closest('[data-schedule-quick]').dataset[button.dataset.dateQuick];
   set(start,value+'T'+(start.value.split('T')[1]||'09:00'));start.dispatchEvent(new Event('change'));
  }));
  document.querySelectorAll('[data-duration]').forEach(button=>button.addEventListener('click',()=>{
-  if(!start.value)return;set(end,shift(start.value,Number(button.dataset.duration)));autoEnd=true;syncSession();
+  if(!start.value)return;set(end,shift(start.value,Number(button.dataset.duration)));autoEnd=true;syncSession();validateDates();
  }));
  // The existing add/remove script remains responsible for the actual session rows.
  if(holder)new MutationObserver(records=>{
@@ -88,5 +119,8 @@
   for(const input of editors.keys())if(!input.isConnected)editors.delete(input);
   autoState();
  }).observe(holder,{childList:true});
- form.addEventListener('submit',syncSession);
+ form.addEventListener('submit',()=>{syncSession();validateDates()});
+ const first=[...editors.values()].find(editor=>editor.box.classList.contains('schedule-invalid'));
+ if(first){first.box.scrollIntoView({block:'center',behavior:'instant'});first.day.focus({preventScroll:true});}
+
 })();

@@ -37,12 +37,31 @@ class EventController extends Controller {
    'organizers'=>'nullable|array','organizers.*'=>'integer|exists:users,id',
    'sessions'=>'required|array|min:1','sessions.*.id'=>'nullable|integer',
    'sessions.*.title'=>'required|string|max:160','sessions.*.starts_at'=>'required|date','sessions.*.ends_at'=>'required|date',
+  ],[
+   'ends_at.after'=>'يجب أن يكون تاريخ ووقت نهاية الفعالية بعد بدايتها.',
+   'registration_ends_at.before_or_equal'=>'يجب أن يكون آخر موعد للتسجيل قبل بداية الفعالية أو مساوياً لها.',
+   'cancellation_ends_at.before_or_equal'=>'يجب أن يكون آخر موعد لإلغاء الحجز قبل بداية الفعالية أو مساوياً لها.',
+   'starts_at.required'=>'حدد تاريخ ووقت بداية الفعالية.',
+   'ends_at.required'=>'حدد تاريخ ووقت نهاية الفعالية.',
+   'registration_ends_at.required'=>'حدد آخر موعد للتسجيل.',
+   'starts_at.date'=>'تاريخ بداية الفعالية غير صالح.',
+   'ends_at.date'=>'تاريخ نهاية الفعالية غير صالح.',
+   'registration_ends_at.date'=>'تاريخ آخر موعد للتسجيل غير صالح.',
+   'cancellation_ends_at.date'=>'تاريخ آخر موعد لإلغاء الحجز غير صالح.',
+   'sessions.*.starts_at.required'=>'حدد تاريخ ووقت بداية الجلسة.',
+   'sessions.*.ends_at.required'=>'حدد تاريخ ووقت نهاية الجلسة.',
+   'sessions.*.starts_at.date'=>'تاريخ بداية الجلسة غير صالح.',
+   'sessions.*.ends_at.date'=>'تاريخ نهاية الجلسة غير صالح.',
   ]);
   $start=\Carbon\Carbon::parse($data['starts_at']);$end=\Carbon\Carbon::parse($data['ends_at']);
+  $dateErrors=[];
   foreach($data['sessions'] as $i=>$session){
    $s=\Carbon\Carbon::parse($session['starts_at']);$e=\Carbon\Carbon::parse($session['ends_at']);
-   if($s->gte($e)||$s->lt($start)||$e->gt($end))throw ValidationException::withMessages(['sessions'=>'يجب أن تقع كل جلسة ضمن فترة الفعالية، ويكون انتهاؤها بعد بدايتها (الجلسة '.($i+1).').']);
+   if($s->lt($start)||$s->gte($end))$dateErrors["sessions.$i.starts_at"]='يجب أن تكون بداية الجلسة ضمن فترة الفعالية.';
+   if($e->lte($s))$dateErrors["sessions.$i.ends_at"]='يجب أن يكون انتهاء الجلسة بعد بدايتها.';
+   elseif($e->gt($end))$dateErrors["sessions.$i.ends_at"]='يجب ألا يتجاوز انتهاء الجلسة نهاية الفعالية.';
   }
+  if($dateErrors)throw ValidationException::withMessages($dateErrors);
   if(!empty($data['organizers'])){
    $count=User::whereIn('id',$data['organizers'])->whereHas('role',fn($q)=>$q->where('slug','organizer'))->count();
    if($count!==count(array_unique($data['organizers'])))throw ValidationException::withMessages(['organizers'=>'يرجى اختيار حسابات منظّمين فقط.']);

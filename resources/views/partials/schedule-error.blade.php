@@ -1,0 +1,1 @@
+<span id="schedule-error-{{ $errorId }}" class="schedule-error" role="alert" @unless($errors->has($errorKey)) hidden @endunless>{{ $errors->first($errorKey) }}</span>
