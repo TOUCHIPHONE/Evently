@@ -21,6 +21,6 @@ jobs:
       - name: App key
         run: cp .env.example .env && php artisan key:generate
       - name: Check JavaScript syntax
-        run: node --check public/js/evently.js && node --check public/js/schedule-editor.js
+        run: node --check public/js/evently.js && node --check public/js/schedule-editor.js && node --check public/js/admin-studio.js && node --check public/js/admin-pages.js
       - name: Test
         run: php artisan test

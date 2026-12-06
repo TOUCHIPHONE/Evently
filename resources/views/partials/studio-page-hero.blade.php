@@ -1,0 +1,1 @@
+<section class="studio-page-hero"><div><span class="section-kicker">EVENTLY / إدارة المنصة</span><h1>{{ $heading }}.</h1><p>{{ $description }}</p></div><img src="{{ asset('images/studio-'.$art.'.svg') }}" alt="" width="460" height="180"></section>

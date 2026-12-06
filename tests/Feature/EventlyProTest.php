@@ -221,4 +221,15 @@ class EventlyProTest extends TestCase
         $this->get(route('admin.dashboard',['month'=>'invalid']))->assertSessionHasErrors('month');
         $this->actingAs($this->participant)->get(route('admin.dashboard'))->assertForbidden();
     }
+
+ public function test_admin_pages_render_and_filter():void {
+  $this->actingAs($this->admin);
+  foreach(['admin.events.index','admin.users.index','admin.categories.index','admin.reports.index','admin.notifications.index','admin.settings.index','admin.pro.studio','checkin.form'] as $route){
+   $this->get(route($route))->assertOk()->assertSee('studio-page-hero');
+  }
+  $this->get(route('admin.events.index',['type'=>'course']))->assertOk()->assertDontSee($this->event->title);
+  $this->get(route('admin.events.index',['q'=>$this->event->title]))->assertOk()->assertSee($this->event->title);
+  $this->get(route('admin.users.index',['role'=>'participant']))->assertOk()->assertSee($this->participant->email)->assertDontSee($this->organizer->email);
+  $this->get(route('admin.reports.index'))->assertOk()->assertSee('تطور التسجيلات والحضور');
+ }
 }

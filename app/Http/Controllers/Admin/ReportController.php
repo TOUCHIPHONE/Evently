@@ -4,7 +4,10 @@ use App\Http\Controllers\Controller;use App\Models\Event;use App\Models\Registra
 class ReportController extends Controller {
  public function index(){return view('admin.reports',['events'=>Event::withCount([
   'registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed'),
-  'registrations as cancelled_count'=>fn($q)=>$q->where('status','cancelled')])->with('sessions')->latest()->get()]);}
+  'registrations as cancelled_count'=>fn($q)=>$q->where('status','cancelled')])->with('sessions')->latest()->get(),
+ 'reportSeries'=>collect(range(5,0))->map(function($offset){$start=now()->startOfMonth()->subMonths($offset);$end=$start->copy()->addMonth();return ['label'=>$start->format('Y/m'),'registrations'=>Registration::where('created_at','>=',$start)->where('created_at','<',$end)->count(),'attendance'=>\App\Models\Attendance::where('checked_in_at','>=',$start)->where('checked_in_at','<',$end)->count()];}),
+ 'reportUsers'=>\App\Models\User::count(),'reportAttendance'=>\App\Models\Attendance::count()
+ ]);}
  public function export(){
   $regs=Registration::with('event','user','attendance','certificate')->orderBy('id')->cursor();
   $safeCsv=fn($value)=>is_string($value) && preg_match('/^[=+@\-]/u',$value) ? '\''.$value : $value;

@@ -7,6 +7,7 @@
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ asset('css/evently.css') }}"><link rel="stylesheet" href="{{ asset('css/evently-pro.css') }}?v=1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
 <link rel="stylesheet" href="{{ asset('css/admin-studio.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('css/admin-pages.css') }}?v=1">
 @stack('styles')
 </head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
 @php
@@ -56,5 +57,10 @@
 <button type="button" aria-label="القائمة" class="icon-button mobile-menu" onclick="document.getElementById('siteNav').classList.toggle('open')"><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button></div>
 </div></header><main>@include('partials.flash')@yield('content')</main><footer class="footer"><div class="container footer-inner"><a class="brand" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span>evently<span class="brand-dot">.</span></a><span>مكان واحد لتجارب تستحق الحضور.</span><small>© {{ date('Y') }} Evently · مشروع تخرج IT</small></div></footer>
 @endif
-<script src="{{ asset('js/evently.js') }}" defer></script>@if($workspace)<script src="{{ asset('js/admin-studio.js') }}?v=1" defer></script>@endif@stack('scripts')
+<script src="{{ asset('js/evently.js') }}" defer></script>
+@if($workspace)
+<script src="{{ asset('js/admin-studio.js') }}?v=1" defer></script>
+<script src="{{ asset('js/admin-pages.js') }}?v=1" defer></script>
+@endif
+@stack('scripts')
 </body></html>
