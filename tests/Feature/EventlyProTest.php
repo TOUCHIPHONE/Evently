@@ -312,4 +312,12 @@ class EventlyProTest extends TestCase
   $this->from($edit)->put(route('admin.events.update',$this->event),$data)->assertRedirect($edit)->assertSessionHasErrors('sessions.0.ends_at');
   $this->get($edit)->assertOk()->assertSee('يجب ألا يتجاوز انتهاء الجلسة نهاية الفعالية.')->assertSee('schedule-error-session-0-ends_at');
  }
+
+ public function test_event_creation_and_edit_share_the_five_step_schedule_wizard():void {
+  $this->actingAs($this->admin);
+  foreach(['event','workshop','course'] as $type){
+   $this->get(route('admin.events.create',['type'=>$type]))->assertOk()->assertSee('wizard-steps',false)->assertSee('data-wizard-panel="4"',false)->assertSee('ملخص التواريخ')->assertSee('schedule-wizard.svg')->assertSee('name="cancellation_ends_at"',false);
+  }
+  $this->get(route('admin.events.edit',$this->event))->assertOk()->assertSee('data-wizard-panel="2"',false)->assertSee('data-wizard-panel="3"',false)->assertSee('Main session')->assertSee('name="trainer_name"',false);
+ }
 }
