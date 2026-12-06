@@ -6,6 +6,7 @@
 <title>@yield('title','الصفحة الرئيسية') · {{ $siteSettings['site_name'] ?? 'Evently' }}</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ asset('css/evently.css') }}"><link rel="stylesheet" href="{{ asset('css/evently-pro.css') }}?v=1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="{{ asset('css/admin-studio.css') }}?v=1">
 @stack('styles')
 </head><body class="{{ request()->routeIs('home') ? 'premium-home' : '' }}">
 @php
@@ -17,20 +18,18 @@
   $workspace = $adminArea || $organizerArea;
 @endphp
 @if($workspace)
-<div class="workspace">
+<div class="workspace admin-studio {{ request()->routeIs('admin.dashboard') ? 'studio-dashboard' : '' }}">
 <aside class="sidebar" id="sidebar">
 <a class="brand brand-sidebar" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span><span>evently <small>{{ $adminArea ? 'ADMIN STUDIO' : 'ORGANIZER STUDIO' }}</small></span></a>
 <div class="side-label">{{ $adminArea ? 'لوحة الإدارة' : 'لوحة المنظم' }}</div>
-<nav class="sidenav">
+<nav class="sidenav" aria-label="القائمة الرئيسية">
 @if($adminArea)
 <a class="{{ request()->routeIs('admin.dashboard')?'active':'' }}" href="{{ route('admin.dashboard') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#grid"></use></svg> نظرة عامة</a>
 <a class="{{ request()->routeIs('admin.events.*')?'active':'' }}" href="{{ route('admin.events.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"></use></svg> الفعاليات والورش</a>
 <a class="{{ request()->routeIs('admin.categories.*')?'active':'' }}" href="{{ route('admin.categories.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#layers"></use></svg> التصنيفات</a>
 <a class="{{ request()->routeIs('admin.users.*')?'active':'' }}" href="{{ route('admin.users.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"></use></svg> المستخدمون</a>
 <a class="{{ request()->routeIs('admin.reports.*')?'active':'' }}" href="{{ route('admin.reports.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#chart"></use></svg> التقارير</a>
-<a class="{{ request()->routeIs('admin.pro.analytics')?'active':'' }}" href="{{ route('admin.pro.analytics') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#chart"></use></svg> تحليلات Pro</a>
 <a class="{{ request()->routeIs('admin.pro.studio')?'active':'' }}" href="{{ route('admin.pro.studio') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#award"></use></svg> استوديو الشهادات</a>
-<a class="{{ request()->routeIs('admin.pro.assistant')?'active':'' }}" href="{{ route('admin.pro.assistant') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg> مساعد إعداد الورش</a>
 <a class="{{ request()->routeIs('admin.notifications.*')?'active':'' }}" href="{{ route('admin.notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg> إرسال الإشعارات</a>
 <a class="{{ request()->routeIs('admin.settings.*')?'active':'' }}" href="{{ route('admin.settings.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#settings"></use></svg> إعدادات الموقع</a>
 @else
@@ -39,9 +38,9 @@
 <a class="{{ request()->routeIs('checkin.*')?'active':'' }}" href="{{ route('checkin.form') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#scan"></use></svg> تسجيل الحضور</a>
 <a class="{{ request()->routeIs('pro.live*')?'active':'' }}" href="{{ route('pro.live') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#check"></use></svg> الحضور المباشر</a>
 <a class="{{ request()->routeIs('pro.attendance')?'active':'' }}" href="{{ route('pro.attendance') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"></use></svg> مركز الحضور</a>
-</nav><div class="sidebar-end"><div class="tiny-note">نظام إدارة حديث وعملي<br>مصمم خصيصًا لجامعتك.</div><a href="{{ route('home') }}" class="side-back"><svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg> عرض الموقع</a></div>
-</aside>
-<div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" type="button" aria-label="القائمة" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، {{ auth()->user()->name }} <span class="wave">✦</span></div></div><div class="top-actions"><button type="button" class="icon-button theme-toggle" aria-label="تبديل المظهر" data-theme-toggle><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button><a class="icon-button" title="الإشعارات" href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg></a><span class="avatar">{{ mb_substr(auth()->user()->name,0,1) }}</span></div></header>
+</nav><div class="sidebar-end"><img class="studio-sidebar-art" src="{{ asset('images/premium-ticket.svg') }}" alt="" aria-hidden="true"><div class="tiny-note">نظام إدارة حديث وعملي<br>مصمم خصيصًا لجامعتك.</div><a href="{{ route('home') }}" class="side-back"><svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg> عرض الموقع</a></div>
+</aside><button type="button" class="studio-backdrop" aria-label="إغلاق القائمة" hidden></button>
+<div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" type="button" aria-label="القائمة" aria-controls="sidebar" aria-expanded="false" data-studio-menu><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، {{ auth()->user()->name }} <span class="wave">✦</span></div></div><div class="top-actions"><button type="button" class="icon-button theme-toggle" aria-label="تبديل المظهر" data-theme-toggle><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button><a class="icon-button" title="الإشعارات" href="{{ route('notifications.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"></use></svg></a><a class="avatar" href="{{ route('profile') }}" title="الملف الشخصي">{{ mb_substr(auth()->user()->name,0,1) }}</a></div></header>
 <main class="workspace-content">@include('partials.flash')@yield('content')</main></div></div>
 @else
 <header class="site-header"><div class="container nav-inner">
@@ -57,5 +56,5 @@
 <button type="button" aria-label="القائمة" class="icon-button mobile-menu" onclick="document.getElementById('siteNav').classList.toggle('open')"><svg class="i"><use href="{{ asset('icons.svg') }}#menu"></use></svg></button></div>
 </div></header><main>@include('partials.flash')@yield('content')</main><footer class="footer"><div class="container footer-inner"><a class="brand" href="{{ route('home') }}"><span class="brand-mark"><svg class="i"><use href="{{ asset('icons.svg') }}#spark"></use></svg></span>evently<span class="brand-dot">.</span></a><span>مكان واحد لتجارب تستحق الحضور.</span><small>© {{ date('Y') }} Evently · مشروع تخرج IT</small></div></footer>
 @endif
-<script src="{{ asset('js/evently.js') }}" defer></script>@stack('scripts')
+<script src="{{ asset('js/evently.js') }}" defer></script>@if($workspace)<script src="{{ asset('js/admin-studio.js') }}?v=1" defer></script>@endif@stack('scripts')
 </body></html>

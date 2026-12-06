@@ -3,13 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
-use App\Models\Certificate;
 use App\Models\Event;
-use App\Models\EventRating;
 use App\Models\Registration;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ProController extends Controller
 {
@@ -165,29 +162,6 @@ class ProController extends Controller
         return view('pro.recommendations', compact('events', 'categoryIds'));
     }
 
-    public function analytics()
-    {
-        $registrations = Registration::query()->with('event:id,title')->get();
-        $attendance = Attendance::count();
-        $issued = Certificate::whereNull('revoked_at')->count();
-        $events = Event::query()->withCount([
-            'registrations as confirmed_count' => fn ($q) => $q->where('status', 'confirmed'),
-            'registrations as cancelled_count' => fn ($q) => $q->where('status', 'cancelled'),
-            'ratings',
-        ])->withAvg('ratings', 'rating')->orderByDesc('confirmed_count')->limit(12)->get();
-
-        $monthly = collect(range(5, 0))->map(function ($monthsAgo) use ($registrations) {
-            $date = now()->subMonths($monthsAgo);
-            return [
-                'label' => $date->format('Y/m'),
-                'registrations' => $registrations->filter(fn ($r) => $r->created_at->format('Y-m') === $date->format('Y-m'))->count(),
-            ];
-        });
-        $maxMonthly = max(1, $monthly->max('registrations'));
-
-        return view('pro.analytics', compact('registrations', 'attendance', 'issued', 'events', 'monthly', 'maxMonthly'));
-    }
-
     public function studio()
     {
         $settings = SiteSetting::whereIn('key', ['certificate_theme', 'certificate_signature', 'certificate_subtitle'])
@@ -211,30 +185,4 @@ class ProController extends Controller
         return back()->with('success', 'تم حفظ تصميم الشهادات. يُطبّق على التنزيلات الجديدة.');
     }
 
-    public function assistant(Request $request)
-    {
-        $result = null;
-
-        if ($request->isMethod('post')) {
-            $data = $request->validate([
-                'title' => 'required|string|min:4|max:160',
-                'topic' => 'required|string|min:4|max:200',
-                'audience' => 'required|string|min:3|max:120',
-                'type' => 'required|in:workshop,course,event',
-            ]);
-            $kind = ['workshop' => 'ورشة', 'course' => 'دورة تدريبية', 'event' => 'فعالية'][$data['type']];
-            $result = [
-                'excerpt' => $kind.' بعنوان «'.$data['title'].'» لتطوير مهارات '.$data['audience'].' في '.$data['topic'].'.',
-                'description' => 'تهدف هذه '.$kind.' إلى تمكين '.$data['audience'].' من فهم أساسيات '.$data['topic'].' وتطبيقها عمليًا.'."\n\n"
-                    .'محاور النشاط:'."\n"
-                    .'1. التعرف على المفاهيم الأساسية المتعلقة بـ '.$data['topic'].'.'."\n"
-                    .'2. تطبيق أمثلة وأنشطة عملية مرتبطة بالموضوع.'."\n"
-                    .'3. مناقشة المشكلات الشائعة وطرق معالجتها.'."\n"
-                    .'4. تقييم ما تعلمه المشاركون والإجابة عن الاستفسارات.',
-                'sessions' => ['مقدمة ومفاهيم أساسية', 'التطبيق العملي', 'النتائج والأسئلة'],
-            ];
-        }
-
-        return view('pro.assistant', compact('result'));
-    }
 }
