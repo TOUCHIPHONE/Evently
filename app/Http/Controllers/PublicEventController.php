@@ -20,6 +20,10 @@ class PublicEventController extends Controller {
    if($search=trim((string)$r->query('q',''))) $events->where(fn($q)=>$q->where('title','like','%'.$search.'%')->orWhere('description','like','%'.$search.'%'));
    if(in_array($r->query('type'),['event','workshop','course']))$events->where('type',$r->query('type'));
    if($r->filled('category'))$events->where('category_id',$r->query('category'));
+   if($r->filled('organization')){
+    $filter=$r->validate(['organization'=>'required|string|max:180']);
+    $events->where('organization_name',$filter['organization']);
+   }
    if($r->filled('date')){ $r->validate(['date'=>'date_format:Y-m-d']);$events->whereDate('starts_at',$r->query('date')); }
    return view('public.events',['events'=>$events->orderBy('starts_at')->paginate(9)->withQueryString(),'categories'=>Category::orderBy('name')->get()]);
  }

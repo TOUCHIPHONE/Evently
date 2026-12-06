@@ -26,6 +26,14 @@ class EventController extends Controller {
    'registration_ends_at'=>'required|date|before_or_equal:starts_at',
    'cancellation_ends_at'=>'nullable|date|before_or_equal:starts_at',
    'cover'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+   'organization_name'=>'nullable|string|max:180',
+   'organization_department'=>'nullable|string|max:180',
+   'organization_email'=>'nullable|email:rfc|max:190',
+   'trainer_name'=>'nullable|string|max:180',
+   'trainer_specialty'=>'nullable|string|max:300',
+   'organization_logo_upload'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=4000,max_height=4000',
+   'trainer_photo_upload'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=4000,max_height=4000',
+   'remove_organization_logo'=>'nullable|boolean','remove_trainer_photo'=>'nullable|boolean',
    'organizers'=>'nullable|array','organizers.*'=>'integer|exists:users,id',
    'sessions'=>'required|array|min:1','sessions.*.id'=>'nullable|integer',
    'sessions.*.title'=>'required|string|max:160','sessions.*.starts_at'=>'required|date','sessions.*.ends_at'=>'required|date',
@@ -69,12 +77,24 @@ class EventController extends Controller {
   return $data;
  }
  private function save(Request $r,?Event $event=null){
-  $data=$this->valid($r,$event);$oldCover=$event?->cover_image;$cover=$r->file('cover')?->store('event-covers','public');
-  $result=DB::transaction(function()use($data,$event,$r,$cover){
+  $data=$this->valid($r,$event);
+  $uploads=['cover'=>['cover_image','event-covers',null],'organization_logo_upload'=>['organization_logo','event-organizations','remove_organization_logo'],'trainer_photo_upload'=>['trainer_photo','event-trainers','remove_trainer_photo']];
+  $newFiles=[];$oldFiles=[];$imageAttrs=[];
+  try {
+   foreach($uploads as $field=>[$column,$directory,$remove]){
+    if($r->hasFile($field)){
+     $path=$r->file($field)->store($directory,'public');
+     if(!$path)throw ValidationException::withMessages([$field=>'تعذر حفظ الصورة. حاول مرة أخرى.']);
+     $newFiles[]=$path;$imageAttrs[$column]=$path;
+    }elseif($remove && $r->boolean($remove)){$imageAttrs[$column]=null;}
+    else continue;
+    if($event?->{$column})$oldFiles[]=$event->{$column};
+   }
+   $result=DB::transaction(function()use($data,$event,$r,$imageAttrs){
    $model=$event ?: new Event();
-   $attrs=collect($data)->except(['sessions','organizers','cover'])->toArray();
+   $attrs=collect($data)->except(['sessions','organizers','cover','organization_logo_upload','trainer_photo_upload','remove_organization_logo','remove_trainer_photo'])->toArray();
    if(!$event){$attrs['slug']='ev-'.Str::lower(Str::random(10));$attrs['created_by']=$r->user()->id;}
-   if($cover)$attrs['cover_image']=$cover;
+   $attrs=array_replace($attrs,$imageAttrs);
    $model->fill($attrs);$model->save();
    $model->organizers()->sync($data['organizers']??[]);
    if($event && !$event->registrations()->exists()){
@@ -92,14 +112,18 @@ class EventController extends Controller {
    }
    AuditLog::record($event?'event.updated':'event.created',$model);return $model;
   });
-  if($cover && $oldCover && $oldCover!==$cover)Storage::disk('public')->delete($oldCover);
+  }catch(\Throwable $e){
+   foreach($newFiles as $path)Storage::disk('public')->delete($path);
+   throw $e;
+  }
+  foreach(array_diff($oldFiles,$newFiles) as $path)Storage::disk('public')->delete($path);
   return redirect()->route('admin.events.index')->with('success','تم حفظ الفعالية والجلسات بنجاح.');
  }
  public function store(Request $r){return $this->save($r);}
  public function update(Request $r,Event $event){return $this->save($r,$event);}
  public function destroy(Event $event){
   if($event->registrations()->exists())return back()->withErrors(['event'=>'للفعالية تسجيلات؛ غيّر حالتها إلى ملغاة بدلاً من الحذف.']);
-  $event->delete();AuditLog::record('event.deleted',$event);return back()->with('success','تم حذف الفعالية.');
+  $images=array_filter([$event->cover_image,$event->organization_logo,$event->trainer_photo]);$event->delete();foreach($images as $path)Storage::disk('public')->delete($path);AuditLog::record('event.deleted',$event);return back()->with('success','تم حذف الفعالية.');
  }
  public function participants(Event $event){return view('admin.events.participants',['event'=>$event,'registrations'=>$event->registrations()->with(['user','attendance','certificate'])->latest()->paginate(30)]);}
 }

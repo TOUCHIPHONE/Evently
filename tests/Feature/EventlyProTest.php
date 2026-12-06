@@ -274,4 +274,29 @@ class EventlyProTest extends TestCase
   $this->event->update(['status'=>'draft']);
   $this->get(route('events.show',$this->event->slug))->assertNotFound();
  }
+
+ public function test_admin_can_save_public_organization_and_trainer_and_upload_images():void {
+  \Illuminate\Support\Facades\Storage::fake('public');
+  $s=$this->event->sessions()->firstOrFail();
+  $data=$this->event->only(['title','type','category_id','description','location','capacity','certificate_threshold','status']);
+  $data+=['starts_at'=>$this->event->starts_at->toDateTimeString(),'ends_at'=>$this->event->ends_at->toDateTimeString(),'registration_ends_at'=>$this->event->registration_ends_at->toDateTimeString(),'sessions'=>[['id'=>$s->id,'title'=>$s->title,'starts_at'=>$s->starts_at->toDateTimeString(),'ends_at'=>$s->ends_at->toDateTimeString()]],'organization_name'=>'Technical University','organization_department'=>'IT Department','organization_email'=>'office@example.org','trainer_name'=>'Trainer Example','trainer_specialty'=>'Web development','organization_logo_upload'=>\Illuminate\Http\UploadedFile::fake()->image('logo.png'),'trainer_photo_upload'=>\Illuminate\Http\UploadedFile::fake()->image('trainer.jpg')];
+  $this->actingAs($this->admin)->put(route('admin.events.update',$this->event),$data)->assertSessionHasNoErrors()->assertRedirect(route('admin.events.index'));
+  $this->event->refresh();
+  $this->assertSame('Technical University',$this->event->organization_name);
+  $logo=$this->event->organization_logo;$photo=$this->event->trainer_photo;
+  \Illuminate\Support\Facades\Storage::disk('public')->assertExists([$logo,$photo]);
+  $this->get(route('admin.events.edit',$this->event))->assertOk()->assertSee('Trainer Example');
+  foreach(['course','workshop','event'] as $kind){
+   $this->event->update(['type'=>$kind]);
+   $this->get(route('events.show',$this->event->slug))->assertOk()->assertSee('Technical University')->assertSee('IT Department')->assertSee('Trainer Example')->assertSee('Web development')->assertSee('عرض جميع فعاليات الجهة')->assertSee('مراسلة الجهة');
+  }
+  $this->get(route('events.index',['organization'=>'Technical University']))->assertOk()->assertSee($this->event->title);
+  $this->get(route('events.index',['organization'=>'Other Organization']))->assertOk()->assertDontSee($this->event->title);
+  unset($data['organization_logo_upload'],$data['trainer_photo_upload']);$data['type']='event';$data['remove_trainer_photo']=1;
+  $this->put(route('admin.events.update',$this->event),$data)->assertSessionHasNoErrors();
+  $this->assertNull($this->event->fresh()->trainer_photo);
+  \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($photo);
+  \Illuminate\Support\Facades\Storage::disk('public')->assertExists($logo);
+  $this->actingAs($this->participant)->put(route('admin.events.update',$this->event),$data)->assertForbidden();
+ }
 }
