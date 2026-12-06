@@ -2,12 +2,26 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;use App\Models\Event;use App\Models\Registration;
 class ReportController extends Controller {
- public function index(){return view('admin.reports',['events'=>Event::withCount([
-  'registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed'),
-  'registrations as cancelled_count'=>fn($q)=>$q->where('status','cancelled')])->with('sessions')->latest()->get(),
- 'reportSeries'=>collect(range(5,0))->map(function($offset){$start=now()->startOfMonth()->subMonths($offset);$end=$start->copy()->addMonth();return ['label'=>$start->format('Y/m'),'registrations'=>Registration::where('created_at','>=',$start)->where('created_at','<',$end)->count(),'attendance'=>\App\Models\Attendance::where('checked_in_at','>=',$start)->where('checked_in_at','<',$end)->count()];}),
- 'reportUsers'=>\App\Models\User::count(),'reportAttendance'=>\App\Models\Attendance::count()
- ]);}
+ public function index(\Illuminate\Http\Request $r){
+  $filters=\App\Support\AdminEventOverview::filters($r);
+  $q=\App\Support\AdminEventOverview::query($filters);
+  $regs=Registration::whereIn('event_id',(clone $q)->select('id'));
+  $attendance=\App\Support\AdminEventOverview::attendance(clone $regs);
+  $types=(clone $q)->selectRaw('type,count(*) as total')->groupBy('type')->pluck('total','type');
+  $total=$types->sum();$confirmed=(clone $regs)->where('status','confirmed')->count();
+  $certificates=\App\Models\Certificate::whereNull('revoked_at')->whereHas('registration',fn($s)=>$s->whereIn('event_id',(clone $q)->select('id')))->count();
+  $cards=[['label'=>'إجمالي الورش','value'=>$types['workshop']??0,'icon'=>'calendar','tone'=>'mint','hint'=>'ضمن نتائج التصفية'],['label'=>'نسبة الحضور','value'=>$attendance['rate']===null?'—':$attendance['rate'].'%','icon'=>'users','tone'=>'mint','hint'=>'من الفعاليات المنتهية'],['label'=>'عدد الفعاليات','value'=>$total,'icon'=>'ticket','tone'=>'gold','hint'=>'ضمن نتائج التصفية'],['label'=>'التسجيلات','value'=>$confirmed,'icon'=>'users','tone'=>'blue','hint'=>'التسجيلات المؤكدة'],['label'=>'الشهادات','value'=>$certificates,'icon'=>'award','tone'=>'gold','hint'=>'الشهادات السارية']];
+  $reportSeries=collect(range(5,0))->map(function($offset)use($regs){$start=now()->startOfMonth()->subMonths($offset);$end=$start->copy()->addMonth();return ['label'=>$start->locale('ar')->translatedFormat('M'),'count'=>(clone $regs)->where('status','confirmed')->where('created_at','>=',$start)->where('created_at','<',$end)->count()];})->all();
+  return view('admin.reports',['events'=>\App\Support\AdminEventOverview::rows(clone $q)->latest('id')->paginate($filters['per_page']??10)->withQueryString(),'cards'=>$cards,'types'=>$types,'total'=>$total,'reportSeries'=>$reportSeries,'categories'=>\App\Models\Category::orderBy('name')->get(),'organizers'=>\App\Models\User::whereHas('role',fn($q)=>$q->where('slug','organizer'))->orderBy('name')->get(),'view'=>'list','listRoute'=>'admin.reports.index']);
+ }
+ public function exportEvents(\Illuminate\Http\Request $r){
+  $filters=\App\Support\AdminEventOverview::filters($r);
+  $events=\App\Support\AdminEventOverview::rows(\App\Support\AdminEventOverview::query($filters))->orderBy('id');
+  return response()->streamDownload(function()use($events){
+   $out=fopen('php://output','w');fwrite($out,"\xEF\xBB\xBF");fputcsv($out,['الفعالية','النوع','التصنيف','التاريخ','المقاعد','التسجيلات المؤكدة','حضر جلسة واحدة على الأقل','الحالة']);
+   foreach($events->lazy(200) as $e){$row=[$e->title,$e->type,$e->category?->name,$e->starts_at->format('Y-m-d H:i'),$e->capacity,$e->confirmed_count,$e->attended_count,$e->status];fputcsv($out,array_map(fn($v)=>is_string($v)&&preg_match('/^[\s]*[=+@\-]/u',$v)?"'".$v:$v,$row));}fclose($out);
+  },'evently-events.csv',['Content-Type'=>'text/csv; charset=UTF-8']);
+ }
  public function export(){
   $regs=Registration::with('event','user','attendance','certificate')->orderBy('id')->cursor();
   $safeCsv=fn($value)=>is_string($value) && preg_match('/^[=+@\-]/u',$value) ? '\''.$value : $value;

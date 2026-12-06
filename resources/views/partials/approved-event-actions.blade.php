@@ -1,0 +1,5 @@
+<div class="approved-row-actions">
+@if($event->status==='published')<a class="icon-button sm" title="عرض" aria-label="عرض الفعالية" href="{{ route('events.show',$event->slug) }}"><svg class="i"><use href="{{ asset('icons.svg') }}#eye"/></svg></a>@endif
+<a class="icon-button sm" title="تعديل" aria-label="تعديل الفعالية" href="{{ route('admin.events.edit',$event) }}"><svg class="i"><use href="{{ asset('icons.svg') }}#edit"/></svg></a>
+@if(!$event->registrations_count)<form method="post" action="{{ route('admin.events.destroy',$event) }}" data-confirm="هل تريد حذف الفعالية نهائيًا؟">@csrf @method('DELETE')<button class="icon-button sm red" type="submit" title="حذف" aria-label="حذف الفعالية"><svg class="i"><use href="{{ asset('icons.svg') }}#trash"/></svg></button></form>@endif
+@if(($view??'list')!=='grid')<a class="icon-button sm" title="المشاركون" aria-label="المشاركون" href="{{ route('admin.events.participants',$event) }}"><svg class="i"><use href="{{ asset('icons.svg') }}#users"/></svg></a>@endif</div>
