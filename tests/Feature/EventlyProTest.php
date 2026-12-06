@@ -63,7 +63,7 @@ class EventlyProTest extends TestCase
     {
         $this->get(route('pro.live'))->assertRedirect(route('login'));
         $this->actingAs($this->participant)->get(route('pro.live'))->assertForbidden();
-        $this->actingAs($this->participant)->get(route('admin.pro.analytics'))->assertForbidden();
+        $this->actingAs($this->participant)->get('/admin/analytics')->assertNotFound();
 
         $this->actingAs($this->organizer)->get(route('pro.live', [
             'event_id' => $this->event->id,
@@ -74,7 +74,9 @@ class EventlyProTest extends TestCase
         ]))->assertOk();
         $this->get(route('pro.display', $this->event))->assertOk();
 
-        $this->actingAs($this->admin)->get(route('admin.pro.analytics'))->assertOk();
+        $this->actingAs($this->admin)->get('/admin/analytics')->assertNotFound();
+        $this->get('/admin/assistant')->assertNotFound();
+        $this->post('/admin/assistant')->assertNotFound();
         $this->get(route('admin.pro.studio'))->assertOk();
     }
 
@@ -207,4 +209,16 @@ class EventlyProTest extends TestCase
             ->where('title', 'شهادة مشاركة متاحة')->count());
     }
 
+
+    public function test_admin_studio_uses_real_data_and_calendar_filters(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))
+            ->assertOk()->assertSee('كل التفاصيل')->assertSee('studio-hero.svg')
+            ->assertSee($this->event->title)->assertDontSee('تحليلات Pro')->assertDontSee('مساعد إعداد الورش');
+        $this->get(route('admin.dashboard',['type'=>'course']))->assertOk()->assertDontSee($this->event->title);
+        $this->get(route('admin.dashboard',['month'=>$this->event->starts_at->format('Y-m'),'day'=>$this->event->starts_at->format('Y-m-d')]))
+            ->assertOk()->assertSee($this->event->title);
+        $this->get(route('admin.dashboard',['month'=>'invalid']))->assertSessionHasErrors('month');
+        $this->actingAs($this->participant)->get(route('admin.dashboard'))->assertForbidden();
+    }
 }

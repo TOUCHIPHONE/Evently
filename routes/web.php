@@ -78,10 +78,8 @@ Route::middleware(['auth','active'])->group(function(){
   Route::get('/settings',[Admin\SettingsController::class,'index'])->name('settings.index');
   Route::put('/settings',[Admin\SettingsController::class,'update'])->name('settings.update');
   Route::get('/reports',[Admin\ReportController::class,'index'])->name('reports.index');
-  Route::get('/analytics',[ProController::class,'analytics'])->name('pro.analytics');
   Route::get('/certificates/studio',[ProController::class,'studio'])->name('pro.studio');
   Route::put('/certificates/studio',[ProController::class,'saveStudio'])->name('pro.studio.save');
-  Route::match(['get','post'],'/assistant',[ProController::class,'assistant'])->name('pro.assistant');
   Route::get('/reports/export',[Admin\ReportController::class,'export'])->name('reports.export');
   Route::get('/reports/export-excel',[Admin\ReportController::class,'exportExcel'])->name('reports.export.excel');
   Route::get('/reports/export-pdf',[Admin\ReportController::class,'exportPdf'])->name('reports.export.pdf');
