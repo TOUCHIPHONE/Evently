@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title',$event->title)
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/public-detail.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('css/public-detail.css') }}?v=2">
 @endpush
 @push('scripts')
 <script src="{{ asset('js/public-detail.js') }}?v=1" defer></script>
@@ -45,7 +45,6 @@
 @if($participant && $booked && $event->starts_at->gt(now()->addDay()))<form action="{{ route('events.reminder',$event) }}" method="post">@csrf<button class="btn btn-outline btn-block pd-secondary" type="submit">@include('partials.detail-icon',['icon'=>'bell']) تذكير قبل 24 ساعة</button></form>@endif
 </div><div class="pd-book-facts"><span>آخر موعد للتسجيل</span><strong><bdi>{{ $date($event->registration_ends_at) }} {{ $time($event->registration_ends_at) }}</bdi></strong></div>
 <div class="pd-share"><span>مشاركة {{ $label }}</span><div><a aria-label="مشاركة عبر واتساب" title="واتساب" href="https://wa.me/?text={{ rawurlencode($event->title.' '.$url) }}" target="_blank" rel="noopener noreferrer">@include('partials.detail-icon',['icon'=>'whatsapp'])</a><a aria-label="مشاركة عبر تيليجرام" title="تيليجرام" href="https://t.me/share/url?url={{ rawurlencode($url) }}&amp;text={{ rawurlencode($event->title) }}" target="_blank" rel="noopener noreferrer">@include('partials.detail-icon',['icon'=>'telegram'])</a><button type="button" data-detail-copy="{{ $url }}" aria-label="نسخ رابط الفعالية" title="نسخ الرابط">@include('partials.detail-icon',['icon'=>'share'])</button></div></div><p class="pd-copy-result" role="status" aria-live="polite"></p></section>
-<section class="pd-panel pd-organizer"><h2>@include('partials.detail-icon',['icon'=>'cap']) الجهة المنظمة</h2>@forelse($event->organizers as $organizer)<div class="pd-organizer-row"><span class="pd-organizer-avatar">@include('partials.detail-icon',['icon'=>'cap'])</span><div><strong>{{ $organizer->name }}</strong><small>منظّم {{ $label }}</small></div></div>@empty<div class="pd-organizer-row"><span class="pd-organizer-avatar">@include('partials.detail-icon',['icon'=>'cap'])</span><div><strong>إدارة منصة {{ $siteSettings['site_name']??'Evently' }}</strong><small>الجهة المنظمة</small></div></div>@endforelse<a href="{{ route('events.index',['type'=>$kind]) }}" class="btn btn-outline btn-block pd-secondary">@include('partials.detail-icon',['icon'=>'calendar']) استكشف المزيد من {{ ['course'=>'الدورات','workshop'=>'الورش','event'=>'الفعاليات'][$kind] }}</a></section>
-<section class="pd-panel pd-cert"><h2>@include('partials.detail-icon',['icon'=>'award']) شهادة المشاركة</h2><div class="pd-organizer-row"><span class="pd-organizer-avatar gold">@include('partials.detail-icon',['icon'=>'award'])</span><div><strong>شهادة رقمية</strong><small>عند استيفاء نسبة الحضور المطلوبة: {{ $event->certificate_threshold }}%</small></div></div></section>
+@include('partials.public-event-people')
 </aside></div></div>
 @endsection
