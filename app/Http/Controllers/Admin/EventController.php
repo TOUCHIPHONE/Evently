@@ -4,7 +4,15 @@ use App\Http\Controllers\Controller;use App\Models\Event;use App\Models\Category
 use Illuminate\Http\Request;use Illuminate\Support\Facades\DB;use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;use Illuminate\Validation\ValidationException;
 class EventController extends Controller {
- public function index(Request $r){return view('admin.events.index',['events'=>Event::with('category')->withCount(['registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed')])->latest()->paginate(15)]);}
+ public function index(Request $r){
+ $v=$r->validate(['q'=>'nullable|string|max:120','type'=>'nullable|in:event,workshop,course','status'=>'nullable|in:draft,published,cancelled,completed','category_id'=>'nullable|integer|exists:categories,id']);
+ $query=Event::with('category')->withCount(['registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed'),'registrations']);
+ if(!empty($v['q']))$query->where(fn($q)=>$q->where('title','like','%'.$v['q'].'%')->orWhere('location','like','%'.$v['q'].'%'));
+ foreach(['type','status','category_id'] as $field)if(!empty($v[$field]))$query->where($field,$v[$field]);
+ $now=now();$published=Event::where('status','published');
+ $cards=[['إجمالي الفعاليات',Event::count(),'calendar','mint','جميع الأنشطة'],['الفعاليات القادمة',(clone $published)->where('starts_at','>',$now)->count(),'clock','gold','منشورة ولم تبدأ'],['الفعاليات الجارية',(clone $published)->where('starts_at','<=',$now)->where('ends_at','>=',$now)->count(),'calendar-clock','blue','تجري الآن'],['الفعاليات المكتملة',Event::where('status','completed')->count(),'check','mint','مكتملة في النظام']];
+ return view('admin.events.index',['events'=>$query->latest()->paginate(15)->withQueryString(),'categories'=>Category::orderBy('name')->get(),'cards'=>$cards]);
+ }
  public function create(){return view('admin.events.form',['event'=>new Event(),'categories'=>Category::orderBy('name')->get(), 'organizers'=>User::whereHas('role',fn($q)=>$q->where('slug','organizer'))->get()]);}
  public function edit(Event $event){return view('admin.events.form',['event'=>$event->load('sessions','organizers'),'categories'=>Category::orderBy('name')->get(), 'organizers'=>User::whereHas('role',fn($q)=>$q->where('slug','organizer'))->get()]);}
  private function valid(Request $r,?Event $event=null):array {
