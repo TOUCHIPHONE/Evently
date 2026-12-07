@@ -118,6 +118,11 @@ class CertificateService
 
         $pdf->SetTitle('شهادة مشاركة - '.$participant->name);
         $pdf->SetAuthor($brandName);
+        $pdf->AddPage();
+        // The artwork is generated locally from the selected palette; no participant data is embedded.
+        $artwork = CertificateDesign::artwork($palette);
+        $pdf->Image('data:image/svg+xml;base64,'.base64_encode($artwork), 0, 0, 297, 210, 'SVG');
+        $pdf->SetXY(0, 0);
         $pdf->WriteHTML($html);
 
         return Response::make($pdf->Output('', Destination::STRING_RETURN), 200, [
