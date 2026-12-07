@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title','استوديو الشهادات')
-@push('styles')<link rel="stylesheet" href="{{ asset('css/certificate-premium-preview.css') }}?v=1">@endpush
+@push('styles')<link rel="stylesheet" href="{{ asset('css/certificate-premium-preview.css') }}?v=2">@endpush
 @section('content')
 @include('partials.studio-page-hero',['heading'=>'استوديو الشهادات','description'=>'تصميم الشهادات وإصدارها للفعاليات بسهولة.','art'=>'certificates'])<div class="studio-page-actions"><a class="btn btn-outline" href="{{ route('admin.settings.index') }}">إعدادات شعار المنصة</a></div><div class="studio-form-columns studio-certificate-layout">
 <section class="panel form-panel"><h2>تصميم الشهادة</h2><form action="{{ route('admin.pro.studio.save') }}" method="post" class="stack-form">@csrf @method('PUT')

@@ -138,6 +138,10 @@ class ParticipantPortalTest extends TestCase
         $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertSame(1, preg_match_all('/\\/Type\\s*\\/Page\\b/', $response->getContent()), 'Certificate must fit on one A4 landscape page.');
         $this->assertStringStartsWith('%PDF-', $response->getContent());
+        // CI exports a synthetic certificate for a rendered geometry regression check.
+        if ($previewPath = getenv('EVENTLY_CERTIFICATE_TEST_PDF')) {
+            file_put_contents($previewPath, $response->getContent());
+        }
 
         $certificate = $registration->fresh()->certificate;
         $this->assertNotNull($certificate);
