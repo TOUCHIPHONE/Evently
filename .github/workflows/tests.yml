@@ -23,4 +23,24 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check public/js/evently.js && node --check public/js/schedule-editor.js && node --check public/js/admin-studio.js && node --check public/js/admin-pages.js
       - name: Test
+        env:
+          EVENTLY_CERTIFICATE_TEST_PDF: ${{ runner.temp }}/evently-certificate.pdf
         run: php artisan test
+      - name: Verify rendered certificate text positions
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y poppler-utils
+          fi
+          pdftotext -bbox "$RUNNER_TEMP/evently-certificate.pdf" "$RUNNER_TEMP/evently-certificate.html"
+          python3 tests/check_certificate_layout.py "$RUNNER_TEMP/evently-certificate.html"
+          pdftoppm -f 1 -l 1 -scale-to 1500 -png "$RUNNER_TEMP/evently-certificate.pdf" "$RUNNER_TEMP/evently-certificate"
+      - name: Certificate render artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: certificate-layout-render
+          path: |
+            ${{ runner.temp }}/evently-certificate.pdf
+            ${{ runner.temp }}/evently-certificate-1.png
+          if-no-files-found: ignore
+          retention-days: 7
