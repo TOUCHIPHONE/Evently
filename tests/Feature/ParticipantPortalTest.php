@@ -136,6 +136,7 @@ class ParticipantPortalTest extends TestCase
 
         $response = $this->get(route('certificates.download', $registration));
         $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertSame(1, preg_match_all('/\\/Type\\s*\\/Page\\b/', $response->getContent()), 'Certificate must fit on one A4 landscape page.');
         $this->assertStringStartsWith('%PDF-', $response->getContent());
 
         $certificate = $registration->fresh()->certificate;
