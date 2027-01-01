@@ -29,7 +29,8 @@ class PasswordResetController extends Controller
    });
   }catch(\Exception $e){
    // Do not log exception details containing the message or the reset token.
-   return back()->withErrors(['email'=>'تعذر معالجة الطلب حالياً. حاول لاحقاً.']);
+   // Keep responses indistinguishable for known and unknown accounts.
+   return back()->with('success','إذا كان البريد مرتبطاً بحساب نشط، فستصلك رسالة استعادة كلمة المرور.');
   }
   return back()->with('success','إذا كان البريد مرتبطاً بحساب نشط، فستصلك رسالة استعادة كلمة المرور.');
  }
@@ -38,6 +39,7 @@ class PasswordResetController extends Controller
  }
  public function reset(Request $request){
   $data=$request->validate(['token'=>'required|string|max:255','email'=>'required|email|max:255','password'=>'required|string|min:8|max:72|confirmed']);
+  if(strlen($data['password'])>72)throw ValidationException::withMessages(['password'=>'كلمة المرور طويلة جداً.']);
   $status=Password::reset($data+['is_active'=>true],function(User $user,string $password){
    $user->forceFill(['password'=>Hash::make($password),'remember_token'=>Str::random(60)])->save();
    event(new PasswordReset($user));
