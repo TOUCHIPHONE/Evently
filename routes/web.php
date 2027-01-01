@@ -26,6 +26,12 @@ Route::middleware('guest')->group(function(){
  Route::get('/register',[AuthController::class,'registerForm'])->name('register');Route::post('/register',[AuthController::class,'register'])->middleware('throttle:6,1');
 });
 Route::middleware(['auth','active'])->group(function(){
+ Route::middleware('role:participant,organizer')->group(function(){
+  Route::get('/support',[\App\Http\Controllers\SupportController::class,'index'])->name('support.index');
+  Route::post('/support',[\App\Http\Controllers\SupportController::class,'store'])->middleware('throttle:5,1')->name('support.store');
+  Route::get('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'show'])->name('support.show');
+  Route::post('/support/{ticket}/reply',[\App\Http\Controllers\SupportController::class,'reply'])->middleware('throttle:10,1')->name('support.reply');
+ });
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
  Route::middleware('role:participant')->group(function(){
@@ -70,6 +76,10 @@ Route::middleware(['auth','active'])->group(function(){
    Route::get('/events/{id}',[OrganizerController::class,'show'])->name('events.show');
  });
  Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function(){
+  Route::get('/support',[\App\Http\Controllers\SupportController::class,'index'])->name('support.index');
+  Route::get('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'show'])->name('support.show');
+  Route::post('/support/{ticket}/reply',[\App\Http\Controllers\SupportController::class,'reply'])->middleware('throttle:20,1')->name('support.reply');
+  Route::put('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'update'])->name('support.update');
   Route::get('/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
   Route::post('/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
   Route::get('/academic',[Admin\AcademicController::class,'index'])->name('academic.index');
