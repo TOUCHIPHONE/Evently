@@ -19,6 +19,10 @@ Route::get('/calendar',[EngagementController::class,'calendar'])->name('calendar
 Route::get('/certificates/verify/{code}',[CertificateController::class,'verify'])->name('certificates.verify')->where('code','[A-Za-z0-9]{48}');
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginForm'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:6,1');
+ Route::get('/forgot-password',[\App\Http\Controllers\PasswordResetController::class,'forgot'])->name('password.request');
+ Route::post('/forgot-password',[\App\Http\Controllers\PasswordResetController::class,'send'])->middleware('throttle:5,1')->name('password.email');
+ Route::get('/reset-password/{token}',[\App\Http\Controllers\PasswordResetController::class,'form'])->name('password.reset');
+ Route::post('/reset-password',[\App\Http\Controllers\PasswordResetController::class,'reset'])->middleware('throttle:5,1')->name('password.update');
  Route::get('/register',[AuthController::class,'registerForm'])->name('register');Route::post('/register',[AuthController::class,'register'])->middleware('throttle:6,1');
 });
 Route::middleware(['auth','active'])->group(function(){
