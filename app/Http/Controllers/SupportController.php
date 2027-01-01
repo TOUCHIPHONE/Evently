@@ -43,7 +43,8 @@ class SupportController extends Controller {
    abort_if($ticket->status==='closed',409,'التذكرة مغلقة.');
    $admin=$r->user()->isAdmin();
    $ticket->replies()->create(['user_id'=>$r->user()->id,'from_admin'=>$admin,'body'=>$v['body']]);
-   $ticket->update(['status'=>$admin?'waiting':'open']);
+   $ticket->status=$admin?'waiting':'open';
+   $ticket->touch();
    if($admin)Notice::create(['user_id'=>$ticket->user_id,'title'=>'رد جديد من الدعم الفني','body'=>'يوجد رد جديد على تذكرة الدعم #'.$ticket->id.'. افتح مركز الدعم للاطلاع عليه.']);
    AuditLog::record('support.replied',$ticket);
   });
