@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+<meta name="theme-color" content="#16474c">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="{{ $siteSettings['site_description'] ?? 'Evently، إدارة الفعاليات والورش والدورات التدريبية' }}">
 <title>@yield('title','الصفحة الرئيسية') · {{ $siteSettings['site_name'] ?? 'Evently' }}</title>
@@ -58,7 +61,7 @@
 @if(auth()->user()->isParticipant())<a class="{{ request()->routeIs('account.dashboard')?'nav-active':'' }}" href="{{ route('account.dashboard') }}">حسابي</a><a href="{{ route('my.registrations') }}">دوراتي</a><a href="{{ route('account.favorites') }}">المفضلة</a><a href="{{ route('learning.participant') }}">مكتبتي التعليمية</a><a href="{{ route('quizzes.index') }}">اختباراتي</a><a href="{{ route('payments.index') }}">مدفوعاتي</a><a href="{{ route('ai.index') }}">المساعد الذكي</a><a href="{{ route('account.certificates') }}">شهاداتي</a><a href="{{ route('pro.passport') }}">جواز المشارك</a><a href="{{ route('pro.recommendations') }}">مقترح لك</a>@endif @if(auth()->user()->isParticipant() || auth()->user()->isOrganizer())<a href="{{ route('support.index') }}">الدعم الفني</a>@endif<a href="{{ route('notifications.index') }}">الإشعارات</a>
 @if(auth()->user()->isAdmin())<a href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@elseif(auth()->user()->isOrganizer())<a href="{{ route('organizer.index') }}">لوحة المنظم</a>@endif
 @endauth
-</nav><div class="nav-cta"><button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تبديل المظهر"><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button>
+</nav><div class="nav-cta"><button type="button" class="btn btn-outline btn-sm" data-install-evently hidden>تثبيت التطبيق</button><button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="تبديل المظهر"><svg class="i"><use href="{{ asset('icons.svg') }}#moon"></use></svg></button>
 @guest<a href="{{ route('login') }}" class="text-link">دخول</a><a href="{{ route('register') }}" class="btn btn-dark btn-sm">إنشاء حساب <svg class="i"><use href="{{ asset('icons.svg') }}#arrow"></use></svg></a>
 @else
 @if(request()->routeIs('events.show'))<a class="icon-button pd-header-bell" href="{{ route('notifications.index') }}" aria-label="الإشعارات"><svg class="i"><use href="{{ asset('icons.svg') }}#bell"/></svg>@php $detailUnread=auth()->user()->alerts()->whereNull('read_at')->count(); @endphp @if($detailUnread>0)<span>{{ min(99,$detailUnread) }}{{ $detailUnread>99?'+':'' }}</span>@endif</a>
@@ -72,5 +75,6 @@
 <script src="{{ asset('js/admin-studio.js') }}?v=1" defer></script>
 <script src="{{ asset('js/admin-pages.js') }}?v=2" defer></script>
 @endif
+<script src="{{ asset('js/pwa.js') }}" defer></script>
 @stack('scripts')
 </body></html>
