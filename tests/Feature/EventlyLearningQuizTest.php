@@ -82,4 +82,26 @@ class EventlyLearningQuizTest extends TestCase {
   $this->assertSame(1,$rewards['remaining']);
   $this->assertNull(\App\Services\ParticipantRewards::forCompleted(20)['next']);
  }
+
+ public function test_academic_directory_admin_only_and_assignments():void {
+  [$admin,$member,$outsider,$event]=$this->fixture();
+  $this->actingAs($member)->get(route('admin.academic.index'))->assertForbidden();
+  $this->post(route('admin.academic.university'),['name'=>'University Test'])->assertForbidden();
+  $this->actingAs($admin)->post(route('admin.academic.university'),['name'=>'University Test'])->assertRedirect();
+  $university=\Illuminate\Support\Facades\DB::table('universities')->where('name','University Test')->value('id');
+  $this->post(route('admin.academic.college'),['university_id'=>$university,'name'=>'College Test'])->assertRedirect();
+  $college=\Illuminate\Support\Facades\DB::table('colleges')->where('name','College Test')->value('id');
+  $this->post(route('admin.academic.department'),['college_id'=>$college,'name'=>'Department Test'])->assertRedirect();
+  $department=\Illuminate\Support\Facades\DB::table('academic_departments')->where('name','Department Test')->value('id');
+  $this->post(route('admin.academic.trainer'),['name'=>'Trainer Test','specialty'=>'IT'])->assertRedirect();
+  $trainer=\Illuminate\Support\Facades\DB::table('trainers')->where('name','Trainer Test')->value('id');
+  $this->put(route('admin.academic.event',$event),['trainer_id'=>$trainer,'academic_department_id'=>$department])->assertRedirect();
+  $this->assertDatabaseHas('events',['id'=>$event->id,'trainer_id'=>$trainer,'academic_department_id'=>$department]);
+  $this->put(route('admin.academic.participant',$member),['academic_department_id'=>$department,'student_number'=>'ST-PRIVATE-001','study_year'=>2])->assertRedirect();
+  $this->assertDatabaseHas('academic_profiles',['user_id'=>$member->id,'academic_department_id'=>$department,'student_number'=>'ST-PRIVATE-001']);
+  $this->put(route('admin.academic.participant',$admin),['academic_department_id'=>$department,'student_number'=>'ST-002','study_year'=>1])->assertForbidden();
+  $this->put(route('admin.academic.participant',$outsider),['academic_department_id'=>$department,'student_number'=>'ST-PRIVATE-001','study_year'=>1])->assertSessionHasErrors('student_number');
+  $this->get(route('admin.academic.index'))->assertOk()->assertSee('Department Test')->assertSee('ST-PRIVATE-001');
+  $this->actingAs($outsider)->get(route('events.show',$event->slug))->assertOk()->assertSee('Trainer Test')->assertSee('Department Test')->assertDontSee('ST-PRIVATE-001');
+ }
 }
