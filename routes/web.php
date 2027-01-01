@@ -25,6 +25,8 @@ Route::middleware(['auth','active'])->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
  Route::middleware('role:participant')->group(function(){
+  Route::get('/my/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
+  Route::post('/my/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
   Route::get('/my/quizzes',[\App\Http\Controllers\QuizController::class,'index'])->name('quizzes.index');
   Route::get('/my/quizzes/{quiz}',[\App\Http\Controllers\QuizController::class,'show'])->name('quizzes.show');
   Route::post('/my/quizzes/{quiz}/start',[\App\Http\Controllers\QuizController::class,'start'])->name('quizzes.start')->middleware('throttle:10,1');
@@ -64,6 +66,8 @@ Route::middleware(['auth','active'])->group(function(){
    Route::get('/events/{id}',[OrganizerController::class,'show'])->name('events.show');
  });
  Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function(){
+  Route::get('/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
+  Route::post('/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
   Route::get('/academic',[Admin\AcademicController::class,'index'])->name('academic.index');
   Route::post('/academic/universities',[Admin\AcademicController::class,'university'])->name('academic.university');
   Route::post('/academic/colleges',[Admin\AcademicController::class,'college'])->name('academic.college');
