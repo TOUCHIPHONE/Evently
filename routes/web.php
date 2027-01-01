@@ -17,6 +17,9 @@ Route::get('/events',[PublicEventController::class,'index'])->name('events.index
 Route::get('/events/{event:slug}',[PublicEventController::class,'show'])->name('events.show');
 Route::get('/calendar',[EngagementController::class,'calendar'])->name('calendar');
 Route::get('/certificates/verify/{code}',[CertificateController::class,'verify'])->name('certificates.verify')->where('code','[A-Za-z0-9]{48}');
+Route::post('/webhooks/telegram',[\App\Http\Controllers\NotificationChannelController::class,'telegram'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:120,1');
+Route::get('/webhooks/whatsapp',[\App\Http\Controllers\NotificationChannelController::class,'whatsappVerify'])->middleware('throttle:30,1');
+Route::post('/webhooks/whatsapp',[\App\Http\Controllers\NotificationChannelController::class,'whatsapp'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:120,1');
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginForm'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:6,1');
  Route::get('/forgot-password',[\App\Http\Controllers\PasswordResetController::class,'forgot'])->name('password.request');
@@ -35,6 +38,9 @@ Route::middleware(['auth','active'])->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
  Route::middleware('role:participant')->group(function(){
+  Route::get('/my/channels',[\App\Http\Controllers\NotificationChannelController::class,'index'])->name('channels.index');
+  Route::post('/my/channels/{channel}',[\App\Http\Controllers\NotificationChannelController::class,'link'])->whereIn('channel',['telegram','whatsapp'])->middleware('throttle:5,1')->name('channels.link');
+  Route::delete('/my/channels/{channel}',[\App\Http\Controllers\NotificationChannelController::class,'unlink'])->whereIn('channel',['telegram','whatsapp'])->name('channels.unlink');
   Route::get('/my/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
   Route::post('/my/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
   Route::get('/my/quizzes',[\App\Http\Controllers\QuizController::class,'index'])->name('quizzes.index');
