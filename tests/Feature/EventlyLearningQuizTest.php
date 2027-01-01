@@ -52,4 +52,34 @@ class EventlyLearningQuizTest extends TestCase {
   $this->actingAs($member)->get(route('learning.participant'))->assertOk()->assertSee('Private lecture');
   $this->post(route('admin.learning.store'),['event_id'=>$event->id,'title'=>'Forbidden','content'=>'Test'])->assertForbidden();
  }
+
+ public function test_required_quizzes_gate_new_certificates_but_preserve_previous_ones():void {
+  [$admin,$member,$outsider,$event,$quiz,$registration]=$this->fixture();
+  $event->update(['ends_at'=>now()->subMinutes(10)]);
+  $session=$event->sessions()->create(['title'=>'Session','starts_at'=>now()->subHour(),'ends_at'=>now()->subMinutes(10)]);
+  $registration->attendance()->create(['event_session_id'=>$session->id,'checked_in_by'=>$admin->id,'checked_in_at'=>now()->subMinutes(30)]);
+  $this->assertTrue($registration->fresh()->eligible());
+  $quiz->update(['required_for_certificate'=>true]);
+  $this->assertFalse($registration->fresh()->eligible());
+  $attempt=$quiz->attempts()->create(['registration_id'=>$registration->id,'deadline_at'=>now()->addMinutes(5),'submitted_at'=>now(),'score'=>50,'passed'=>false]);
+  $this->assertFalse($registration->fresh()->eligible());
+  $attempt->update(['score'=>100,'passed'=>true]);
+  $this->assertTrue($registration->fresh()->eligible());
+  $registration->certificate()->create(['number'=>'EV-TEST-0001','verification_code'=>str_repeat('a',48),'issued_at'=>now()]);
+  $second=EventQuiz::create(['event_id'=>$event->id,'title'=>'New required quiz','duration_minutes'=>5,'pass_percent'=>60,'questions'=>[['prompt'=>'New question','options'=>['Yes','No'],'correct'=>0]],'required_for_certificate'=>true]);
+  $this->assertFalse($registration->fresh()->passedRequiredQuizzes());
+  $this->assertTrue($registration->fresh()->eligible());
+ }
+ public function test_reward_thresholds_and_progress():void {
+  $expected=[0=>'مبتدئ',2=>'مبتدئ',3=>'برونزي',5=>'فضي',10=>'ذهبي',20=>'ماسي',21=>'ماسي'];
+  foreach($expected as $count=>$level){
+   $rewards=\App\Services\ParticipantRewards::forCompleted($count);
+   $this->assertSame($level,$rewards['current']['title']);
+   $this->assertSame($count*100,$rewards['points']);
+  }
+  $rewards=\App\Services\ParticipantRewards::forCompleted(4);
+  $this->assertSame(50,$rewards['progress']);
+  $this->assertSame(1,$rewards['remaining']);
+  $this->assertNull(\App\Services\ParticipantRewards::forCompleted(20)['next']);
+ }
 }
