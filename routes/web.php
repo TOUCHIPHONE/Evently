@@ -38,6 +38,8 @@ Route::middleware(['auth','active'])->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
  Route::middleware('role:participant')->group(function(){
+  Route::get('/my/payments',[\App\Http\Controllers\PaymentController::class,'index'])->name('payments.index');
+  Route::post('/events/{event}/payment',[\App\Http\Controllers\PaymentController::class,'requestPayment'])->middleware('throttle:5,1')->name('payments.request');
   Route::get('/my/channels',[\App\Http\Controllers\NotificationChannelController::class,'index'])->name('channels.index');
   Route::post('/my/channels/{channel}',[\App\Http\Controllers\NotificationChannelController::class,'link'])->whereIn('channel',['telegram','whatsapp'])->middleware('throttle:5,1')->name('channels.link');
   Route::delete('/my/channels/{channel}',[\App\Http\Controllers\NotificationChannelController::class,'unlink'])->whereIn('channel',['telegram','whatsapp'])->name('channels.unlink');
@@ -86,6 +88,10 @@ Route::middleware(['auth','active'])->group(function(){
   Route::get('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'show'])->name('support.show');
   Route::post('/support/{ticket}/reply',[\App\Http\Controllers\SupportController::class,'reply'])->middleware('throttle:20,1')->name('support.reply');
   Route::put('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'update'])->name('support.update');
+  Route::get('/payments',[\App\Http\Controllers\PaymentController::class,'index'])->name('payments.index');
+  Route::put('/payments/events/{event}/price',[\App\Http\Controllers\PaymentController::class,'price'])->name('payments.price');
+  Route::post('/payments/{order}/confirm',[\App\Http\Controllers\PaymentController::class,'confirm'])->name('payments.confirm');
+  Route::post('/payments/{order}/reject',[\App\Http\Controllers\PaymentController::class,'reject'])->name('payments.reject');
   Route::get('/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
   Route::post('/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
   Route::get('/academic',[Admin\AcademicController::class,'index'])->name('academic.index');
