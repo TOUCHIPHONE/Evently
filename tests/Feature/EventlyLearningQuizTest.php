@@ -172,4 +172,32 @@ class EventlyLearningQuizTest extends TestCase {
   $this->call('POST','/webhooks/whatsapp',[],[],[],['CONTENT_TYPE'=>'application/json','HTTP_X_HUB_SIGNATURE_256'=>'sha256='.hash_hmac('sha256',$raw,'app-test')],$raw)->assertOk();
   $this->assertSame('9647111111111',\App\Models\NotificationChannel::firstOrFail()->destination);
  }
+
+ public function test_paid_booking_requires_admin_verified_payment_and_capacity():void {
+  [$admin,$member,$outsider,$event,$quiz,$registration]=$this->fixture();
+  $event=Event::create(['created_by'=>$admin->id,'category_id'=>$event->category_id,'title'=>'Paid course','slug'=>'paid-course-test','type'=>'course','excerpt'=>'Paid course','description'=>'Paid course description','location'=>'Campus','capacity'=>1,'certificate_threshold'=>100,'status'=>'published','starts_at'=>now()->addDays(3),'ends_at'=>now()->addDays(3)->addHour(),'registration_ends_at'=>now()->addDays(2),'cancellation_ends_at'=>now()->addDay()]);
+  $this->actingAs($member)->put(route('admin.payments.price',$event),['price_iqd'=>25000])->assertForbidden();
+  $this->actingAs($admin)->put(route('admin.payments.price',$event),['price_iqd'=>25000])->assertRedirect();
+  $this->actingAs($member)->post(route('events.register',$event))->assertSessionHasErrors('event');
+  $this->post(route('payments.request',$event),['amount_iqd'=>1])->assertRedirect(route('payments.index'));
+  $order=\App\Models\PaymentOrder::where('event_id',$event->id)->where('user_id',$member->id)->firstOrFail();
+  $this->assertSame(25000,$order->amount_iqd);
+  $this->assertDatabaseMissing('registrations',['event_id'=>$event->id,'user_id'=>$member->id]);
+  $payload=['receipt_reference'=>'MANUAL-001','received_amount_iqd'=>25000,'verified'=>'1'];
+  $this->post(route('admin.payments.confirm',$order),$payload)->assertForbidden();
+  $this->actingAs($outsider)->post(route('payments.request',$event))->assertRedirect();
+  $other=\App\Models\PaymentOrder::where('event_id',$event->id)->where('user_id',$outsider->id)->firstOrFail();
+  $this->actingAs($admin)->put(route('admin.payments.price',$event),['price_iqd'=>1])->assertSessionHasErrors('price_iqd');
+  $this->post(route('admin.payments.confirm',$order),array_replace($payload,['received_amount_iqd'=>1]))->assertSessionHasErrors('received_amount_iqd');
+  $this->post(route('admin.payments.confirm',$order),$payload)->assertRedirect();
+  $this->assertDatabaseHas('payment_orders',['id'=>$order->id,'status'=>'paid','verified_by'=>$admin->id]);
+  $this->assertDatabaseHas('registrations',['event_id'=>$event->id,'user_id'=>$member->id,'status'=>'confirmed']);
+  $this->post(route('admin.payments.confirm',$order),$payload)->assertSessionHasErrors('payment');
+  $this->post(route('admin.payments.confirm',$other),array_replace($payload,['receipt_reference'=>'MANUAL-002']))->assertSessionHasErrors('payment');
+  $this->assertDatabaseHas('payment_orders',['id'=>$other->id,'status'=>'pending']);
+  $this->assertSame(1,$event->registrations()->count());
+  $paidRegistration=Registration::findOrFail($order->fresh()->registration_id);
+  $this->actingAs($member)->delete(route('registrations.cancel',$paidRegistration))->assertSessionHasErrors('registration');
+  $this->assertSame('confirmed',$paidRegistration->fresh()->status);
+ }
 }
