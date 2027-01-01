@@ -60,3 +60,16 @@ Artisan::command('evently:external-reminders',function(){
 })->purpose('إرسال تذكيرات اختيارية للفعاليات المحجوزة خلال 24 ساعة');
 
 \Illuminate\Support\Facades\Schedule::command('evently:external-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('evently:backup-db',function(){
+ try{
+  $name=app(\App\Services\DatabaseBackupService::class)->run();
+  $this->info('تم إنشاء النسخة المشفرة: '.$name);
+  return Command::SUCCESS;
+ }catch(\Throwable $e){
+  $this->error('تعذر إنشاء النسخة المشفرة. تحقق من الإعدادات وصلاحيات أداة النسخ.');
+  return Command::FAILURE;
+ }
+})->purpose('نسخ قاعدة البيانات إلى ملف مشفر خارج المجلد العام');
+
+\Illuminate\Support\Facades\Schedule::command('evently:backup-db')->dailyAt('02:00')->timezone(config('app.timezone'))->when(fn()=>config('evently_backup.enabled'))->withoutOverlapping(30);
