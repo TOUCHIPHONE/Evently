@@ -130,4 +130,46 @@ class EventlyLearningQuizTest extends TestCase {
    return is_array($stats) && array_keys($stats)===['published_events','workshops','courses','confirmed_registrations'];
   });
  }
+
+ public function test_external_reminders_require_consent_verified_channel_and_do_not_duplicate():void {
+  [$admin,$member,$outsider,$event,$quiz,$registration]=$this->fixture();
+  $event->update(['starts_at'=>now()->addHours(12),'ends_at'=>now()->addHours(13)]);
+  config(['evently_channels.telegram'=>['enabled'=>true,'token'=>'123456:fake_token','secret'=>'test-secret','username'=>'TestBot']]);
+  \Illuminate\Support\Facades\Http::preventStrayRequests();
+  \Illuminate\Support\Facades\Http::fake(['https://api.telegram.org/*'=>\Illuminate\Support\Facades\Http::response(['ok'=>true],200)]);
+  $this->actingAs($member)->post(route('channels.link','telegram'),[])->assertSessionHasErrors('consent');
+  $this->post(route('channels.link','telegram'),['consent'=>'1'])->assertRedirect();
+  $code=session('channel_code');
+  $this->assertNotEmpty($code);
+  $payload=['message'=>['chat'=>['type'=>'private','id'=>12345678],'text'=>'/start '.$code]];
+  $this->postJson('/webhooks/telegram',$payload)->assertForbidden();
+  $this->postJson('/webhooks/telegram',$payload,['X-Telegram-Bot-Api-Secret-Token'=>'test-secret'])->assertOk();
+  $channel=\App\Models\NotificationChannel::where('user_id',$member->id)->firstOrFail();
+  $this->assertSame('12345678',$channel->destination);
+  $this->assertNull($channel->link_hash);
+  $this->assertNotNull($channel->enabled_at);
+  $this->assertNotSame('12345678',$channel->getRawOriginal('destination'));
+  $service=app(\App\Services\ExternalReminderService::class);
+  $this->assertSame(1,$service->dispatch());
+  $this->assertSame(0,$service->dispatch());
+  \Illuminate\Support\Facades\Http::assertSentCount(1);
+  $this->assertDatabaseHas('external_reminder_deliveries',['registration_id'=>$registration->id,'channel'=>'telegram','status'=>'accepted']);
+  $this->delete(route('channels.unlink','telegram'))->assertRedirect();
+  $this->assertDatabaseMissing('notification_channels',['user_id'=>$member->id,'channel'=>'telegram']);
+ }
+ public function test_whatsapp_signed_webhook_only_binds_matching_business_number():void {
+  [$admin,$member]=$this->fixture();
+  config(['evently_channels.whatsapp'=>['enabled'=>true,'token'=>'fake','app_secret'=>'app-test','verify_token'=>'verify-test','phone_id'=>'1234','number'=>'9647000000000','version'=>'v27.0','template'=>'evently_reminder','language'=>'ar']]);
+  $this->actingAs($member)->post(route('channels.link','whatsapp'),['consent'=>'1'])->assertRedirect();
+  $code=session('channel_code');
+  $make=function($phoneId)use($code){return json_encode(['entry'=>[['changes'=>[['field'=>'messages','value'=>['metadata'=>['phone_number_id'=>$phoneId],'messages'=>[['from'=>'9647111111111','text'=>['body'=>'EVENTLY '.$code]]]]]]]]]);};
+  $raw=$make('1234');
+  $this->call('POST','/webhooks/whatsapp',[],[],[],['CONTENT_TYPE'=>'application/json','HTTP_X_HUB_SIGNATURE_256'=>'sha256=invalid'],$raw)->assertForbidden();
+  $raw=$make('9999');
+  $this->call('POST','/webhooks/whatsapp',[],[],[],['CONTENT_TYPE'=>'application/json','HTTP_X_HUB_SIGNATURE_256'=>'sha256='.hash_hmac('sha256',$raw,'app-test')],$raw)->assertOk();
+  $this->assertNull(\App\Models\NotificationChannel::firstOrFail()->enabled_at);
+  $raw=$make('1234');
+  $this->call('POST','/webhooks/whatsapp',[],[],[],['CONTENT_TYPE'=>'application/json','HTTP_X_HUB_SIGNATURE_256'=>'sha256='.hash_hmac('sha256',$raw,'app-test')],$raw)->assertOk();
+  $this->assertSame('9647111111111',\App\Models\NotificationChannel::firstOrFail()->destination);
+ }
 }
