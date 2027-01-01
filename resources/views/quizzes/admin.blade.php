@@ -2,7 +2,7 @@
 @section('title','الاختبارات الإلكترونية')
 @section('content')
 <section class="card" style="padding:24px;margin-bottom:20px">
-<h1>إدارة الاختبارات الإلكترونية</h1><p>إنشاء اختبار للدورة، مع محاولة واحدة لكل تسجيل وتصحيح آلي. لا يؤثر الاختبار حالياً على استحقاق الشهادة.</p>
+<h1>إدارة الاختبارات الإلكترونية</h1><p>إنشاء اختبار للدورة، مع محاولة واحدة لكل تسجيل وتصحيح آلي. يمكن جعل اجتياز الاختبار شرطاً لإصدار الشهادة الجديدة.</p>
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 <form method="post" action="{{ route('admin.quizzes.store') }}" style="display:grid;gap:12px">
 @csrf
@@ -10,6 +10,7 @@
 <label>عنوان الاختبار <input name="title" required maxlength="180" value="{{ old('title') }}"></label>
 <label>المدة بالدقائق <input type="number" name="duration_minutes" min="1" max="180" value="20" required></label>
 <label>درجة النجاح % <input type="number" name="pass_percent" min="1" max="100" value="60" required></label>
+<label><input type="checkbox" name="required_for_certificate" value="1" @checked(old('required_for_certificate'))> اجتياز الاختبار شرط لإصدار الشهادة (لا يؤثر على الشهادات السابقة)</label>
 <div id="quiz-questions"></div>
 <template id="quiz-question-template"><fieldset style="padding:16px;margin-block:12px;border:1px solid #aaa;border-radius:12px">
 <legend>سؤال</legend><label>نص السؤال <input data-field="prompt" required maxlength="500"></label>
@@ -19,7 +20,7 @@
 <button type="button" id="quiz-add" class="btn">إضافة سؤال</button>
 <button class="btn btn-dark" type="submit">حفظ الاختبار</button>
 </form></section>
-@forelse($quizzes as $quiz)<article class="card" style="padding:16px;margin-block:12px"><h2>{{ $quiz->title }}</h2><p>{{ $quiz->event->title }} · {{ $quiz->duration_minutes }} دقيقة · النجاح {{ $quiz->pass_percent }}% · {{ $quiz->attempts_count }} محاولة</p></article>@empty<p>لا توجد اختبارات بعد.</p>@endforelse
+@forelse($quizzes as $quiz)<article class="card" style="padding:16px;margin-block:12px"><h2>{{ $quiz->title }}</h2><p>{{ $quiz->event->title }} · {{ $quiz->duration_minutes }} دقيقة · النجاح {{ $quiz->pass_percent }}% · {{ $quiz->attempts_count }} محاولة · {{ $quiz->required_for_certificate?'إلزامي للشهادة':'اختياري' }}</p></article>@empty<p>لا توجد اختبارات بعد.</p>@endforelse
 {{ $quizzes->links() }}
 @endsection
 @push('scripts')
