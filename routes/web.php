@@ -64,6 +64,14 @@ Route::middleware(['auth','active'])->group(function(){
    Route::get('/events/{id}',[OrganizerController::class,'show'])->name('events.show');
  });
  Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function(){
+  Route::get('/academic',[Admin\AcademicController::class,'index'])->name('academic.index');
+  Route::post('/academic/universities',[Admin\AcademicController::class,'university'])->name('academic.university');
+  Route::post('/academic/colleges',[Admin\AcademicController::class,'college'])->name('academic.college');
+  Route::post('/academic/departments',[Admin\AcademicController::class,'department'])->name('academic.department');
+  Route::post('/academic/trainers',[Admin\AcademicController::class,'trainer'])->name('academic.trainer');
+  Route::put('/academic/trainers/{trainer}',[Admin\AcademicController::class,'updateTrainer'])->whereNumber('trainer')->name('academic.trainer.update');
+  Route::put('/academic/events/{event}',[Admin\AcademicController::class,'assignEvent'])->name('academic.event');
+  Route::put('/academic/participants/{user}',[Admin\AcademicController::class,'assignParticipant'])->name('academic.participant');
   Route::get('/quizzes',[\App\Http\Controllers\QuizController::class,'admin'])->name('quizzes.index');
   Route::post('/quizzes',[\App\Http\Controllers\QuizController::class,'store'])->name('quizzes.store');
   Route::get('/learning',[\App\Http\Controllers\LearningMaterialController::class,'admin'])->name('learning.index');
