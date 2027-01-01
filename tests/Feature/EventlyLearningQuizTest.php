@@ -1,0 +1,55 @@
+<?php
+namespace Tests\Feature;
+use App\Models\Category;
+use App\Models\Event;
+use App\Models\EventQuiz;
+use App\Models\Registration;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\LearningMaterial;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
+use Tests\TestCase;
+class EventlyLearningQuizTest extends TestCase {
+ use RefreshDatabase;
+ private function fixture():array {
+  $this->seed();
+  $admin=User::create(['name'=>'Admin','email'=>'admin@example.test','password'=>'test-password','role_id'=>Role::where('slug','admin')->value('id')]);
+  $participant=Role::where('slug','participant')->value('id');
+  $member=User::create(['name'=>'Member','email'=>'member@example.test','password'=>'test-password','role_id'=>$participant]);
+  $outsider=User::create(['name'=>'Other','email'=>'other@example.test','password'=>'test-password','role_id'=>$participant]);
+  $event=Event::create(['created_by'=>$admin->id,'category_id'=>Category::first()->id,'title'=>'Course','slug'=>'course-test','type'=>'course','excerpt'=>'Test course','description'=>'Description','location'=>'Campus','capacity'=>20,'certificate_threshold'=>100,'status'=>'published','starts_at'=>now()->subHour(),'ends_at'=>now()->addHour(),'registration_ends_at'=>now()->subHours(2),'cancellation_ends_at'=>now()->subHours(3)]);
+  $registration=Registration::create(['user_id'=>$member->id,'event_id'=>$event->id,'status'=>'confirmed','ticket_hash'=>hash('sha256','sample-ticket'),'ticket_secret_encrypted'=>Crypt::encryptString('sample-ticket')]);
+  $quiz=EventQuiz::create(['event_id'=>$event->id,'title'=>'Quiz test','duration_minutes'=>5,'pass_percent'=>60,'questions'=>[['prompt'=>'Question one','options'=>['Yes','No'],'correct'=>0],['prompt'=>'Question two','options'=>['Yes','No'],'correct'=>1]]]);
+  return [$admin,$member,$outsider,$event,$quiz,$registration];
+ }
+ public function test_quiz_requires_registration_and_grades_once():void {
+  [$admin,$member,$outsider,$event,$quiz,$registration]=$this->fixture();
+  $this->actingAs($outsider)->get(route('quizzes.show',$quiz))->assertNotFound();
+  $this->actingAs($outsider)->post(route('quizzes.start',$quiz))->assertNotFound();
+  $this->actingAs($member)->get(route('admin.quizzes.index'))->assertForbidden();
+  $this->get(route('quizzes.show',$quiz))->assertOk()->assertDontSee('Question one');
+  $this->post(route('quizzes.start',$quiz))->assertRedirect(route('quizzes.show',$quiz));
+  $this->get(route('quizzes.show',$quiz))->assertOk()->assertSee('Question one');
+  $this->post(route('quizzes.submit',$quiz),['answers'=>[0,1]])->assertRedirect(route('quizzes.show',$quiz));
+  $this->assertDatabaseHas('quiz_attempts',['registration_id'=>$registration->id,'score'=>100,'passed'=>true]);
+  $this->post(route('quizzes.start',$quiz))->assertRedirect();
+  $this->post(route('quizzes.submit',$quiz),['answers'=>[1,0]])->assertRedirect();
+  $this->assertDatabaseCount('quiz_attempts',1);
+  $this->assertDatabaseHas('quiz_attempts',['registration_id'=>$registration->id,'score'=>100]);
+ }
+ public function test_deadline_is_enforced_on_server():void {
+  [$admin,$member,$outsider,$event,$quiz,$registration]=$this->fixture();
+  $this->actingAs($member)->post(route('quizzes.start',$quiz))->assertRedirect();
+  $this->travel(6)->minutes();
+  $this->post(route('quizzes.submit',$quiz),['answers'=>[0,1]])->assertRedirect();
+  $this->assertDatabaseHas('quiz_attempts',['registration_id'=>$registration->id,'score'=>0,'passed'=>false]);
+ }
+ public function test_learning_library_is_scoped_to_confirmed_registration():void {
+  [$admin,$member,$outsider,$event]=$this->fixture();
+  LearningMaterial::create(['event_id'=>$event->id,'title'=>'Private lecture','content'=>'Only for enrolled students']);
+  $this->actingAs($outsider)->get(route('learning.participant'))->assertOk()->assertDontSee('Private lecture');
+  $this->actingAs($member)->get(route('learning.participant'))->assertOk()->assertSee('Private lecture');
+  $this->post(route('admin.learning.store'),['event_id'=>$event->id,'title'=>'Forbidden','content'=>'Test'])->assertForbidden();
+ }
+}
