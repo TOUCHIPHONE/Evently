@@ -16,6 +16,7 @@ class QuizController extends Controller {
   $data=$request->validate([
    'event_id'=>'required|exists:events,id','title'=>'required|string|max:180',
    'duration_minutes'=>'required|integer|min:1|max:180','pass_percent'=>'required|integer|min:1|max:100',
+   'required_for_certificate'=>'sometimes|boolean',
    'questions'=>'required|array|min:1|max:30','questions.*.prompt'=>'required|string|max:500',
    'questions.*.options'=>'required|array|min:2|max:4','questions.*.options.*'=>'nullable|string|max:250',
    'questions.*.correct'=>'required|integer|min:0|max:3',
@@ -31,6 +32,7 @@ class QuizController extends Controller {
    $questions[]=['prompt'=>$q['prompt'],'options'=>$options,'correct'=>$correct];
   }
   $data['questions']=$questions;
+  $data['required_for_certificate']=$request->boolean('required_for_certificate');
   EventQuiz::create($data);
   return back()->with('success','تم إنشاء الاختبار');
  }
