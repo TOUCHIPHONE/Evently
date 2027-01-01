@@ -2,7 +2,7 @@
 @section('title','الاختبار')
 @section('content')
 <section class="container" style="padding-block:40px"><article class="card" style="padding:24px">
-<h1>{{ $quiz->title }}</h1><p>{{ $quiz->duration_minutes }} دقيقة · درجة النجاح {{ $quiz->pass_percent }}%</p>
+<h1>{{ $quiz->title }}</h1><p>{{ $quiz->duration_minutes }} دقيقة · درجة النجاح {{ $quiz->pass_percent }}% · {{ $quiz->required_for_certificate?'إلزامي للشهادة':'اختياري' }}</p>
 @if(!$attempt)
 <p>تبدأ المدة عند الضغط على بدء الاختبار. لديك محاولة واحدة.</p><form method="post" action="{{ route('quizzes.start',$quiz) }}">@csrf<button class="btn btn-dark">بدء الاختبار</button></form>
 @elseif($attempt->submitted_at)
