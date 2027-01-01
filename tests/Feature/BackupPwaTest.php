@@ -3,6 +3,7 @@ namespace Tests\Feature;
 use App\Services\EncryptedBackupWriter;
 use Tests\TestCase;
 class BackupPwaTest extends TestCase {
+ use \Illuminate\Foundation\Testing\RefreshDatabase;
  public function test_disabled_backup_command_fails_safely():void {
   config(['evently_backup.enabled'=>false]);
   $this->artisan('evently:backup-db')->assertExitCode(1);
