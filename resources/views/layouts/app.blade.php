@@ -28,6 +28,7 @@
 <nav class="sidenav" aria-label="القائمة الرئيسية">
 @if($adminArea)
 <a class="{{ request()->routeIs('admin.learning.*')?'active':'' }}" href="{{ route('admin.learning.index') }}">المواد التعليمية</a>
+<a class="{{ request()->routeIs('admin.academic.*')?'active':'' }}" href="{{ route('admin.academic.index') }}">المدربون والنظام الأكاديمي</a>
 <a class="{{ request()->routeIs('admin.quizzes.*')?'active':'' }}" href="{{ route('admin.quizzes.index') }}">الاختبارات الإلكترونية</a>
 <a class="{{ request()->routeIs('admin.dashboard')?'active':'' }}" href="{{ route('admin.dashboard') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#grid"></use></svg> نظرة عامة</a>
 <a class="{{ request()->routeIs('admin.events.*')?'active':'' }}" href="{{ route('admin.events.index') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"></use></svg> الفعاليات والورش</a>
