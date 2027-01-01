@@ -25,6 +25,10 @@ Route::middleware(['auth','active'])->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
  Route::middleware('role:participant')->group(function(){
+  Route::get('/my/quizzes',[\App\Http\Controllers\QuizController::class,'index'])->name('quizzes.index');
+  Route::get('/my/quizzes/{quiz}',[\App\Http\Controllers\QuizController::class,'show'])->name('quizzes.show');
+  Route::post('/my/quizzes/{quiz}/start',[\App\Http\Controllers\QuizController::class,'start'])->name('quizzes.start')->middleware('throttle:10,1');
+  Route::post('/my/quizzes/{quiz}/submit',[\App\Http\Controllers\QuizController::class,'submit'])->name('quizzes.submit')->middleware('throttle:10,1');
   Route::get('/my/learning',[\App\Http\Controllers\LearningMaterialController::class,'participant'])->name('learning.participant');
   Route::get('/my',[AccountController::class,'dashboard'])->name('account.dashboard');
   Route::get('/my/certificates',[AccountController::class,'certificates'])->name('account.certificates');
@@ -60,6 +64,8 @@ Route::middleware(['auth','active'])->group(function(){
    Route::get('/events/{id}',[OrganizerController::class,'show'])->name('events.show');
  });
  Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function(){
+  Route::get('/quizzes',[\App\Http\Controllers\QuizController::class,'admin'])->name('quizzes.index');
+  Route::post('/quizzes',[\App\Http\Controllers\QuizController::class,'store'])->name('quizzes.store');
   Route::get('/learning',[\App\Http\Controllers\LearningMaterialController::class,'admin'])->name('learning.index');
   Route::post('/learning',[\App\Http\Controllers\LearningMaterialController::class,'store'])->name('learning.store');
   Route::delete('/learning/{material}',[\App\Http\Controllers\LearningMaterialController::class,'destroy'])->name('learning.destroy');
