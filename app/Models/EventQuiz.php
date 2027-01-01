@@ -2,9 +2,9 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 class EventQuiz extends Model {
- protected $fillable=['event_id','title','duration_minutes','pass_percent','questions'];
+ protected $fillable=['event_id','title','duration_minutes','pass_percent','questions','required_for_certificate'];
  protected $hidden=['questions'];
- protected function casts(): array { return ['questions'=>'array','duration_minutes'=>'integer','pass_percent'=>'integer']; }
+ protected function casts(): array { return ['questions'=>'array','duration_minutes'=>'integer','pass_percent'=>'integer','required_for_certificate'=>'boolean']; }
  public function event(){return $this->belongsTo(Event::class);}
  public function attempts(){return $this->hasMany(QuizAttempt::class);}
  public function grade(array $answers): int {
