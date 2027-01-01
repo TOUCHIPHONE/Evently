@@ -34,9 +34,10 @@
 </div><aside class="pd-aside"><section class="pd-panel pd-booking" aria-label="حجز المقعد">
 <div class="pd-status-row"><span class="pd-status {{ $open&&$left?'available':'closed' }}">@include('partials.detail-icon',['icon'=>$open&&$left?'check':'clock']) {{ $status }}</span></div>
 <div class="pd-occupancy"><div class="pd-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" stroke="#f4e7ca" stroke-width="11" fill="none"/><circle cx="60" cy="60" r="49" pathLength="100" stroke="#008f68" stroke-width="11" stroke-linecap="round" fill="none" stroke-dasharray="{{ $pct }} {{ 100-$pct }}" transform="rotate(-90 60 60)" @if($pct===0) opacity="0" @endif/></svg><div><strong>{{ $pct }}%</strong><small>نسبة التسجيل</small></div></div><div class="pd-seat"><span class="pd-icon">@include('partials.detail-icon',['icon'=>'users'])</span><div><strong><bdi>{{ $registered }} / {{ $event->capacity }}</bdi></strong><small>عدد المسجلين / المقاعد</small><small>{{ $left }} مقعد متاح</small></div></div></div>
-<div class="pd-book-actions">
+<div class="pd-book-actions"><p><strong>{{ (int)$event->price_iqd>0?number_format($event->price_iqd).' د.ع':'مجاني' }}</strong></p>
 @if($booked)<div class="pd-notice good">أنت مسجّل بالفعل.</div><a class="btn btn-primary btn-block pd-primary" href="{{ route('tickets.show',$myRegistration) }}">@include('partials.detail-icon',['icon'=>'ticket']) عرض تذكرتي</a>
 @elseif(!$open)<div class="pd-notice">التسجيل غير متاح الآن.</div>
+@elseif($participant && $left>0 && (int)$event->price_iqd>0)<form action="{{ route('payments.request',$event) }}" method="post">@csrf<button class="btn btn-primary btn-block pd-primary" type="submit">طلب الدفع اليدوي</button><p>الطلب لا يحجز مقعداً. تواصل مع الإدارة قبل دفع أي مبلغ.</p></form>
 @elseif($participant && $left>0)<form action="{{ route('events.register',$event) }}" method="post">@csrf<button class="btn btn-primary btn-block pd-primary" type="submit">@include('partials.detail-icon',['icon'=>'users']) التسجيل في {{ $label }}</button></form>
 @elseif($participant)<form action="{{ route('events.waitlist',$event) }}" method="post">@csrf<button class="btn btn-primary btn-block pd-primary" type="submit">الانضمام إلى قائمة الانتظار</button></form>
 @elseif(auth()->guest())<a href="{{ route('login') }}" class="btn btn-primary btn-block pd-primary">سجّل الدخول للحجز</a>
