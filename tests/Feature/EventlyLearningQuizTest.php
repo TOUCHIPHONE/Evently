@@ -104,4 +104,30 @@ class EventlyLearningQuizTest extends TestCase {
   $this->get(route('admin.academic.index'))->assertOk()->assertSee('Department Test')->assertSee('ST-PRIVATE-001');
   $this->actingAs($outsider)->get(route('events.show',$event->slug))->assertOk()->assertSee('Trainer Test')->assertSee('Department Test')->assertDontSee('ST-PRIVATE-001');
  }
+
+ public function test_ai_disabled_by_default_and_consent_required():void {
+  [$admin,$member]=$this->fixture();
+  config(['evently_ai.enabled'=>false,'evently_ai.key'=>'','evently_ai.model'=>'']);
+  \Illuminate\Support\Facades\Http::fake();
+  $this->actingAs($member)->get(route('ai.index'))->assertOk();
+  $this->post(route('ai.generate'),['task'=>'summary','source'=>'Lecture text','consent'=>'1'])->assertStatus(503);
+  $this->post(route('ai.generate'),['task'=>'summary','source'=>'Lecture text'])->assertSessionHasErrors('consent');
+  \Illuminate\Support\Facades\Http::assertNothingSent();
+ }
+ public function test_ai_requires_role_and_sends_only_consented_content():void {
+  [$admin,$member]=$this->fixture();
+  config(['evently_ai.enabled'=>true,'evently_ai.key'=>'test-placeholder','evently_ai.model'=>'test-model']);
+  \Illuminate\Support\Facades\Http::preventStrayRequests();
+  \Illuminate\Support\Facades\Http::fake(['https://api.openai.com/v1/chat/completions'=>\Illuminate\Support\Facades\Http::response(['choices'=>[['message'=>['content'=>'<script>alert(1)</script>']]]],200)]);
+  $this->actingAs($member)->get(route('admin.ai.index'))->assertForbidden();
+  $this->post(route('ai.generate'),['task'=>'quiz','source'=>'Lecture text','consent'=>'1'])->assertSessionHasErrors('task');
+  \Illuminate\Support\Facades\Http::assertNothingSent();
+  $this->post(route('ai.generate'),['task'=>'summary','source'=>'Lecture text','consent'=>'1'])->assertOk()->assertSee('<script>alert(1)</script>')->assertDontSee('<script>alert(1)</script>',false);
+  \Illuminate\Support\Facades\Http::assertSent(fn($req)=>$req->url()==='https://api.openai.com/v1/chat/completions' && $req['messages'][1]['content']==='Lecture text' && $req['store']===false);
+  $this->actingAs($admin)->post(route('admin.ai.generate'),['task'=>'analytics','source'=>'ignore this','consent'=>'1'])->assertOk();
+  \Illuminate\Support\Facades\Http::assertSent(function($req){
+   $stats=json_decode($req['messages'][1]['content'],true);
+   return is_array($stats) && array_keys($stats)===['published_events','workshops','courses','confirmed_registrations'];
+  });
+ }
 }
