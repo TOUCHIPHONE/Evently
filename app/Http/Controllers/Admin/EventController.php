@@ -141,6 +141,7 @@ class EventController extends Controller {
  public function store(Request $r){return $this->save($r);}
  public function update(Request $r,Event $event){return $this->save($r,$event);}
  public function destroy(Event $event){
+  if(\App\Models\PaymentOrder::where('event_id',$event->id)->exists())return back()->withErrors(['event'=>'للفعالية طلبات دفع؛ لا يمكن حذفها.']);
   if($event->registrations()->exists())return back()->withErrors(['event'=>'للفعالية تسجيلات؛ غيّر حالتها إلى ملغاة بدلاً من الحذف.']);
   $images=array_filter([$event->cover_image,$event->organization_logo,$event->trainer_photo]);$event->delete();foreach($images as $path)Storage::disk('public')->delete($path);AuditLog::record('event.deleted',$event);return back()->with('success','تم حذف الفعالية.');
  }
