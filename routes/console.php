@@ -53,3 +53,10 @@ Artisan::command('evently:notify-certificates', function () {
         });
     $this->info('عدد إشعارات الشهادات الجديدة: '.$count);
 })->purpose('إشعار المشاركين الذين استوفوا شروط الشهادة بعد انتهاء الفعالية');
+
+Artisan::command('evently:external-reminders',function(){
+ $accepted=app(\App\Services\ExternalReminderService::class)->dispatch();
+ $this->info('عدد التذكيرات المقبولة لدى مزود الخدمة: '.$accepted);
+})->purpose('إرسال تذكيرات اختيارية للفعاليات المحجوزة خلال 24 ساعة');
+
+\Illuminate\Support\Facades\Schedule::command('evently:external-reminders')->everyFiveMinutes()->withoutOverlapping();
