@@ -47,4 +47,11 @@
 <div class="pd-share"><span>مشاركة {{ $label }}</span><div><a aria-label="مشاركة عبر واتساب" title="واتساب" href="https://wa.me/?text={{ rawurlencode($event->title.' '.$url) }}" target="_blank" rel="noopener noreferrer">@include('partials.detail-icon',['icon'=>'whatsapp'])</a><a aria-label="مشاركة عبر تيليجرام" title="تيليجرام" href="https://t.me/share/url?url={{ rawurlencode($url) }}&amp;text={{ rawurlencode($event->title) }}" target="_blank" rel="noopener noreferrer">@include('partials.detail-icon',['icon'=>'telegram'])</a><button type="button" data-detail-copy="{{ $url }}" aria-label="نسخ رابط الفعالية" title="نسخ الرابط">@include('partials.detail-icon',['icon'=>'share'])</button></div></div><p class="pd-copy-result" role="status" aria-live="polite"></p></section>
 @include('partials.public-event-people')
 </aside></div></div>
+@if($directoryTrainer || $academicDepartment)
+<section class="container" style="padding-block:24px"><article class="pd-panel">
+<h2>المدرب والجهة الأكاديمية</h2>
+@if($directoryTrainer)<h3>{{ $directoryTrainer->name }}</h3><p>{{ $directoryTrainer->specialty }}</p><p style="white-space:pre-wrap">{{ $directoryTrainer->bio }}</p>@endif
+@if($academicDepartment)<p>{{ $academicDepartment->university }} / {{ $academicDepartment->college }} / {{ $academicDepartment->name }}</p>@endif
+</article></section>
+@endif
 @endsection
