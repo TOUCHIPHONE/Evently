@@ -32,3 +32,6 @@
 /auth.json
 /.DS_Store
 /Thumbs.db
+/storage/app/backups/
+*.evbk
+*.evbk.partial
