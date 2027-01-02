@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','المدربون والنظام الأكاديمي')
 @section('content')
+<div class="evently-module">
 <h1>الإدارة الأكاديمية والمدربون</h1><p>دليل الجامعات والكليات والأقسام، وربط الفعاليات والمشاركين. التصنيف الأكاديمي لا يمنع التسجيل العام.</p>
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-block:20px">
@@ -19,4 +20,5 @@
 <form class="panel" style="padding:16px;margin-block:10px" method="post" action="{{ route('admin.academic.participant',$user) }}">@csrf @method('PUT')<h3>{{ $user->name }}</h3><label>القسم<select name="academic_department_id" required><option value="">اختر القسم</option>@foreach($departments as $d)<option value="{{ $d->id }}" @selected($profile?->academic_department_id==$d->id)>{{ $d->university }} / {{ $d->college }} / {{ $d->name }}</option>@endforeach</select></label><label>الرقم الجامعي<input name="student_number" maxlength="64" value="{{ $profile?->student_number }}" required></label><label>المرحلة<input type="number" name="study_year" min="1" max="8" value="{{ $profile?->study_year ?? 1 }}" required></label><button class="btn btn-dark">حفظ الملف</button></form>@endforeach
 {{ $participants->links() }}
 <h2>تقارير الأقسام</h2><div class="panel table-scroll"><table class="data-table"><thead><tr><th>الجامعة</th><th>الكلية</th><th>القسم</th><th>الفعاليات غير الملغاة</th><th>الملفات الطلابية</th><th>التسجيلات المؤكدة في فعاليات القسم</th></tr></thead><tbody>@forelse($report as $d)<tr><td>{{ $d->university }}</td><td>{{ $d->college }}</td><td>{{ $d->name }}</td><td>{{ $d->events_count }}</td><td>{{ $d->students_count }}</td><td>{{ $d->registrations_count }}</td></tr>@empty<tr><td colspan="6">لا توجد أقسام بعد.</td></tr>@endforelse</tbody></table></div>
+</div>
 @endsection
