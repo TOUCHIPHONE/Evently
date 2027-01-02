@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','المدفوعات')
 @section('content')
+<div class="evently-module">
 <section class="container" style="padding-block:24px"><h1>{{ $admin?'إدارة الأسعار والمدفوعات':'طلبات الدفع الخاصة بي' }}</h1>
 <p>الدفع اليدوي فقط. لا توجد بوابة إلكترونية مفعلة. طلب الدفع لا يحجز مقعداً؛ يتم التأكيد بعد التحقق من الاستلام والتوافر.</p>
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
@@ -28,4 +29,5 @@
 @empty<p>لا توجد طلبات دفع.</p>@endforelse
 {{ $orders->links() }}
 </section>
+</div>
 @endsection
