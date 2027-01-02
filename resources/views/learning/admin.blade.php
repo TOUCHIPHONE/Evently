@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','المواد التعليمية')
 @section('content')
+<div class="evently-module">
 <div class="card" style="padding:24px;margin-bottom:24px">
 <h1>مكتبة المحتوى التعليمي</h1>
 <p>أضف محاضرات وملاحظات للمشاركين المسجلين في كل فعالية.</p>
@@ -21,4 +22,5 @@
 </article>
 @empty<p>لا توجد مواد تعليمية بعد.</p>@endforelse
 {{ $materials->links() }}
+</div>
 @endsection
