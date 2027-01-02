@@ -1,7 +1,12 @@
 @extends('layouts.app')
 @section('title',__('قراءة الشهادة'))
 @section('content')
-<section class="evently-module"><h1>{{ __('قراءة الشهادة') }}</h1><p>{{ __('رفع صورة JPG أو PNG لاستخراج الرقم ومطابقته مع سجلات الشهادات المتاحة لحسابك.') }}</p>
+<section class="evently-module campus-narrow">
+@include('partials.module-header',[
+    'icon'=>'scan', 'heading'=>__('قراءة الشهادة'),
+    'intro'=>__('رفع صورة JPG أو PNG لاستخراج الرقم ومطابقته مع سجلات الشهادات المتاحة لحسابك.')
+])
+
 <div class="panel" style="padding:24px">
 @if(!$enabled)<p>{{ __('خدمة قراءة الصور غير مفعلة على الخادم.') }}</p>@endif
 @if($message)<p role="status">{{ $message }}</p>@endif

@@ -170,6 +170,44 @@ class ParticipantPortalTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee('إزالة من المفضلة');
     }
 
+    public function test_discovery_uses_the_catalog_and_respects_role_specific_navigation(): void
+    {
+        $this->get(route('home'))->assertOk()
+            ->assertSee('images/campus.webp')->assertSee('images/course.webp')
+            ->assertSee('name="q"', false)->assertSee('name="type"', false)
+            ->assertDontSee(route('learning.participant'))->assertDontSee(route('admin.dashboard'));
+
+        $this->actingAs($this->participant)->get(route('home'))->assertOk()
+            ->assertSee(route('learning.participant'))->assertSee(route('channels.index'))
+            ->assertSee(route('quizzes.index'))->assertSee(route('payments.index'))
+            ->assertSee(route('support.index'))->assertDontSee(route('admin.dashboard'));
+
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee(route('admin.learning.index'))->assertSee(route('admin.support.index'))
+            ->assertDontSee(route('learning.participant'));
+    }
+
+    public function test_result_cards_show_uploaded_covers_and_only_the_viewers_bookmarks(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('event-covers/lecture.jpg', 'image');
+        $this->event->update(['cover_image' => 'event-covers/lecture.jpg']);
+        $results = route('events.index', ['q' => 'Web', 'type' => 'course']);
+        $this->actingAs($this->participant)->get($results)->assertOk()
+            ->assertSee('/storage/event-covers/lecture.jpg')->assertSee('aria-pressed="false"', false);
+        $this->post(route('events.favorite', $this->event))->assertRedirect();
+        $this->get($results)->assertOk()->assertSee('aria-pressed="true"', false);
+        $this->get(route('account.favorites'))->assertOk()->assertSee('aria-pressed="true"', false);
+        $this->get(route('events.index', ['q'=>'Web','type'=>'event']))->assertOk()
+            ->assertDontSee($this->event->title);
+
+        $other = User::create([
+            'name'=>'Other student', 'email'=>'other@example.org',
+            'password'=>'secret-pass-123', 'role_id'=>$this->participant->role_id,
+        ]);
+        $this->actingAs($other)->get($results)->assertOk()->assertSee('aria-pressed="false"', false);
+    }
+
     public function test_missing_uploaded_cover_uses_default_svg(): void
     {
         \Illuminate\Support\Facades\Storage::fake('public');

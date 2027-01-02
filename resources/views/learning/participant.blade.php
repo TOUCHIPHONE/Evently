@@ -2,13 +2,27 @@
 @section('title',__('مكتبتي التعليمية'))
 @section('content')
 <section class="evently-module">
-<h1>{{ __('مكتبتي التعليمية') }}</h1><p>{{ __('محاضرات وملاحظات دوراتك المسجلة.') }}</p>
-<div class="evently-module-grid">@forelse($materials as $material)
-<article class="card" style="padding:24px;margin-block:16px">
-<small>{{ $material->event->title }}</small><h2>{{ $material->title }}</h2>
-<p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ $material->content }}</p>
-</article>
-@empty<p class="evently-module-empty">{{ __('لا توجد مواد تعليمية متاحة لدوراتك حالياً.') }}</p>@endforelse</div>
-{{ $materials->links() }}
+    @include('partials.module-header',[
+        'icon'=>'book', 'heading'=>__('مكتبتي التعليمية'),
+        'intro'=>__('محاضرات وملاحظات دوراتك المسجلة.')
+    ])
+    <div class="campus-lessons">
+        @forelse($materials as $material)
+            <details class="card campus-lesson">
+                <summary>
+                    <svg class="i campus-tile-icon" aria-hidden="true"><use href="{{ asset('icons.svg') }}?v=2#book"/></svg>
+                    <span><small>{{ $material->event->title }}</small><strong dir="auto">{{ $material->title }}</strong></span>
+                    <svg class="i" aria-hidden="true"><use href="{{ asset('icons.svg') }}?v=2#down"/></svg>
+                </summary>
+                <p class="campus-reading" dir="auto">{{ $material->content }}</p>
+            </details>
+        @empty
+            <div class="evently-module-empty">
+                <p>{{ __('لا توجد مواد تعليمية متاحة لدوراتك حالياً.') }}</p>
+                <a class="btn btn-outline" href="{{ route('my.registrations') }}">{{ __('دوراتي') }}</a>
+            </div>
+        @endforelse
+    </div>
+    {{ $materials->links('partials.pagination') }}
 </section>
 @endsection

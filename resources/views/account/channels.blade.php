@@ -1,8 +1,12 @@
 @extends('layouts.app')
-@section('title','قنوات الإشعارات')
+@section('title',__('قنوات الإشعارات'))
 @section('content')
-<div class="evently-module">
-<section class="container section narrow"><h1>قنوات تذكير الدورات</h1><p>فعّل قناة اختيارية لتلقي تذكير قبل موعد الفعالية المحجوزة. يمكنك إيقافها في أي وقت. تُرسل القناة الخارجية عنوان الفعالية وموعدها فقط.</p>
+<div class="evently-module campus-narrow">
+@include('partials.module-header',[
+    'icon'=>'bell', 'heading'=>__('قنوات تذكير الدورات'),
+    'intro'=>__('فعّل قناة اختيارية لتلقي تذكير قبل موعد الفعالية المحجوزة. يمكنك إيقافها في أي وقت. تُرسل القناة الخارجية عنوان الفعالية وموعدها فقط.')
+])
+
 @foreach(['telegram'=>'Telegram','whatsapp'=>'WhatsApp'] as $key=>$label)
 <div class="panel" style="padding:20px;margin-block:16px"><h2>{{ $label }}</h2>
 @if($channels->get($key)?->enabled_at)<p>القناة مرتبطة ومفعّلة.</p><form method="post" action="{{ route('channels.unlink',$key) }}">@csrf @method('DELETE')<button class="btn btn-outline">إيقاف الربط</button></form>
@@ -17,6 +21,5 @@
 @endif
 @endif
 </div>@endforeach
-</section>
 </div>
 @endsection

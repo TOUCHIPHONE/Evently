@@ -1,8 +1,13 @@
 @extends('layouts.app')
 @section('title',__('الاختبار'))
 @section('content')
-<section class="evently-module"><article class="card" style="padding:24px">
-<h1>{{ $quiz->title }}</h1><p>{{ $quiz->duration_minutes }} {{ __('دقيقة') }} · {{ __('درجة النجاح') }} {{ $quiz->pass_percent }}% · {{ $quiz->required_for_certificate?__('إلزامي للشهادة'):__('اختياري') }}</p>
+<section class="evently-module campus-narrow">
+@include('partials.module-header',[
+    'icon'=>'list', 'heading'=>$quiz->title,
+    'intro'=>$quiz->duration_minutes.' '.__('دقيقة').' · '.__('درجة النجاح').' '.$quiz->pass_percent.'% · '.($quiz->required_for_certificate?__('إلزامي للشهادة'):__('اختياري'))
+])
+<article class="card" style="padding:24px">
+
 @if(!$attempt)
 <p>{{ __('تبدأ المدة عند الضغط على بدء الاختبار. لديك محاولة واحدة.') }}</p><form method="post" action="{{ route('quizzes.start',$quiz) }}">@csrf<button class="btn btn-dark">{{ __('بدء الاختبار') }}</button></form>
 @elseif($attempt->submitted_at)
