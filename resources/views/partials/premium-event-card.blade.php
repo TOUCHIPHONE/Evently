@@ -1,6 +1,6 @@
 @php
     [$kind,$symbol] = ['event'=>['فعالية','calendar'],'course'=>['دورة','cap'],'workshop'=>['ورشة','tool']][$event->type];
-    $saved = in_array($event->id,$favoriteIds,true);
+    $saved = in_array($event->id,$favoriteIds ?? [],true);
     $seats = $event->seatsLeft();
     $bookable = $event->isBookable();
     $available = $bookable && $seats>0;
@@ -30,6 +30,9 @@
             <span>·</span><bdi>{{ $event->starts_at->format('H:i') }}</bdi>
         </div>
         <h3><a href="{{ $detail }}">{{ $event->title }}</a></h3>
+        @if($showExcerpt ?? false)
+            <p class="ph-excerpt">{{ $event->category?->name }} · {{ $event->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($event->description),100) }}</p>
+        @endif
         <div class="ph-meta"><svg class="i" aria-hidden="true"><use href="{{ asset('icons.svg') }}#pin"/></svg>{{ $event->location }}</div>
         <div class="ph-card-foot">
             <span @if($available) class="ph-open" @endif><svg class="i" aria-hidden="true"><use href="{{ asset('icons.svg') }}#users"/></svg>

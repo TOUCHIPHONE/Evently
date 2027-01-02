@@ -46,7 +46,11 @@
     nav.classList.toggle('open', open);
     if (!open && space) space.open = false;
   }
-  menu.addEventListener('click', () => toggle(!nav.classList.contains('open')));
+  menu.addEventListener('click', event => {
+    const opening = !nav.classList.contains('open');
+    toggle(opening);
+    if (opening && event.detail === 0) nav.querySelector('a')?.focus();
+  });
   document.addEventListener('click', event => {
     if (menu.contains(event.target)) return;
     if (!header.contains(event.target) || event.target.closest('a')) toggle(false);

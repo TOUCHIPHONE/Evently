@@ -124,5 +124,6 @@
   .ph-select select { font-size:.8rem; }
   .ph-search:has(.ph-select option:not([value=""]):checked) > .i { display:none; }
   [dir=ltr] .ph-tabs .i { display:none; }
+  [dir=ltr] .ph-tabs { flex-wrap:wrap; }
 }
 @media (max-width:390px) { .ph-tabs .i { display:none; } }

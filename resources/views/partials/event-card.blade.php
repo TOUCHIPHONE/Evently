@@ -1,1 +1,1 @@
-@include('partials.premium-event-card', ['favoriteIds' => $favoriteIds ?? []])
+@include('partials.premium-event-card', ['showExcerpt' => true])
