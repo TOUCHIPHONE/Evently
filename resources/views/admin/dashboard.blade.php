@@ -33,7 +33,7 @@
 
     <section class="ev-kpis" aria-label="{{ __('إحصاءات المنصة') }}">
         @foreach($cards as $card)
-            <a class="ev-tile ev-kpi" data-tone="{{ $card['tone'] }}" href="{{ $card['href'] }}">
+            <a class="ev-tile ev-kpi" data-tone="{{ $card['tone'] }}" href="{{ $card['href'] }}" title="{{ $card['comparison'] }}">
                 <div>
                     <span class="ev-symbol"><svg class="i"><use href="{{ asset('icons.svg') }}#{{ $card['icon'] }}"/></svg></span>
                     <h2>{{ $card['title'] }}</h2>
@@ -41,7 +41,7 @@
                 <strong dir="ltr">{{ number_format($card['value']) }}</strong>
                 <small><bdi dir="ltr">+{{ number_format($card['new']) }}</bdi>{{ __('هذا الشهر') }}</small>
                 <svg class="ev-spark" viewBox="0 0 100 38" data-points="{{ implode(',', $card['points']) }}"
-                     role="img" aria-label="{{ __('الإضافات الشهرية خلال سنة') }} ({{ implode('، ', $card['points']) }})"></svg>
+                     role="img" aria-label="{{ $card['comparison'] }} · {{ __('الإضافات الشهرية خلال سنة') }} ({{ implode('، ', $card['points']) }})"></svg>
             </a>
         @endforeach
     </section>

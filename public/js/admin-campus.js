@@ -6,6 +6,8 @@
   const close = sidebar.querySelector('[data-close-sidebar]');
   const shade = shell.querySelector('.studio-backdrop');
   const mobile = matchMedia('(max-width:900px)');
+  const current = sidebar.querySelector('[aria-current=page]');
+  if (current) current.scrollIntoView({block:'nearest', behavior:'instant'});
   const setOpen = (open, restore = true) => {
     sidebar.classList.toggle('open', open);
     shell.querySelector('.workspace-main').inert = open;
@@ -109,7 +111,9 @@
     plot.replaceChildren();
     const largest = Math.max(1, ...data.flatMap(d => d.values));
     const base = 10 ** Math.max(0, Math.floor(Math.log10(largest / 4)));
-    const step = Math.ceil(largest / (4 * base)) * base;
+    // Use quarter steps within a decade, with integral labels even for small counts.
+    const unit = Math.max(1, Math.round(base / 4));
+    const step = Math.ceil(largest / (4 * unit)) * unit;
     const max = step * 4;
     for (let n = 0; n <= 4; n++) {
       const line = make('div','ev-rule');

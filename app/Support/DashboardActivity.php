@@ -34,10 +34,15 @@ final class DashboardActivity
             [User::query(), 'المستخدمون', 'users', 'violet', 'admin.users.index', []],
         ] as [$query, $label, $icon, $tone, $route, $params]) {
             $stats = self::monthly($query, $first, $now);
+            $previous = $stats['points'][10];
+            $growth = $previous ? round(100 * ($stats['points'][11] - $previous) / $previous) : null;
             $cards[] = [
                 'title' => __($label), 'icon' => $icon, 'tone' => $tone,
                 'href' => route($route, $params), 'value' => $stats['total'],
                 'new' => $stats['points'][11], 'points' => $stats['points'],
+                'comparison' => $growth === null
+                    ? __('لا توجد إضافات في الشهر الماضي للمقارنة.')
+                    : __('التغير عن الشهر الماضي') . ' ' . ($growth > 0 ? '+' : '') . $growth . '%',
             ];
         }
 
@@ -55,7 +60,8 @@ final class DashboardActivity
                 [$start, $start->copy()->addMonth()]
             );
         }
-        $row = $query->where($column, '<=', $now)->toBase()->first();
+        $row = $query->where(fn (Builder $q) => $q->where($column, '<=', $now)->orWhereNull($column))
+            ->toBase()->first();
 
         return [
             'total' => (int) $row->total,
