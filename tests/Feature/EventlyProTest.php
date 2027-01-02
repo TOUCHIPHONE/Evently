@@ -210,6 +210,58 @@ class EventlyProTest extends TestCase
     }
 
 
+    public function test_dashboard_groups_confirmed_registrations_and_session_visits_separately(): void
+    {
+        $this->freezeTime();
+        $this->actingAs($this->participant)->post(route('events.register', $this->event));
+        $registration = $this->event->registrations()->firstOrFail();
+        $previousMonth = now()->startOfMonth()->subSecond();
+        $registration->forceFill(['created_at' => $previousMonth])->save();
+        $this->event->sessions()->create([
+            'title' => 'Second session',
+            'starts_at' => $this->event->starts_at->copy()->addHour(),
+            'ends_at' => $this->event->ends_at,
+        ]);
+        foreach ($this->event->sessions as $session) {
+            Attendance::create([
+                'registration_id' => $registration->id,
+                'event_session_id' => $session->id,
+                'checked_in_by' => $this->admin->id,
+                'checked_in_at' => now(),
+            ]);
+        }
+        $this->event->update(['starts_at' => now()->subHours(2), 'ends_at' => now()]);
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk();
+        $series = $response->viewData('series');
+        $this->assertCount(12, $series);
+        $this->assertSame($previousMonth->format('Y-m'), $series[10]['key']);
+        $this->assertSame(1, $series[10]['registrations']);
+        $this->assertSame(0, $series[11]['registrations']);
+        $this->assertSame(2, $series[11]['checkins']);
+        $this->assertSame(1, $response->viewData('attendance')['present']);
+        $this->assertSame(100.0, $response->viewData('attendance')['rate']);
+        $this->assertSame(User::count(), $response->viewData('cards')[3]['value']);
+
+        $registration->update(['status' => 'cancelled']);
+        $updated = $this->get(route('admin.dashboard'))->assertOk();
+        $this->assertSame(0, $updated->viewData('series')[10]['registrations']);
+        $this->assertNull($updated->viewData('attendance')['rate']);
+    }
+
+    public function test_admin_overview_translates_and_filters_the_grid_and_agenda(): void
+    {
+        $this->actingAs($this->admin)->withSession(['evently_locale' => 'en']);
+        $response = $this->get(route('admin.dashboard', ['view'=>'grid', 'q'=>'Hall A', 'type'=>'workshop']))
+            ->assertOk()->assertSee('lang="en" dir="ltr"', false)->assertSee('Evently dashboard')
+            ->assertSee('ev-items ev-grid', false)->assertSee('Session check-ins')
+            ->assertSee('No confirmed registrations for past activities yet.');
+        $this->assertTrue($response->viewData('upcoming')->contains($this->event));
+        $this->assertTrue($response->viewData('events')->getCollection()->contains($this->event));
+        $filtered = $this->get(route('admin.dashboard', ['q'=>'missing-activity-000']))->assertOk()
+            ->assertSee('No matching activities.')->assertSee('No upcoming events match this search.');
+        $this->assertSame($response->viewData('cards'), $filtered->viewData('cards'));
+    }
+
     public function test_admin_studio_uses_real_data_and_calendar_filters(): void
     {
         $this->actingAs($this->admin)->get(route('admin.dashboard'))

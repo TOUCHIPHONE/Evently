@@ -1,1 +1,276 @@
-<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evently — معاينة لوحة الإدارة</title><link rel="stylesheet" href="css/evently.css"><style>.mock-note{font-size:11px;background:#faf1e3;color:#725936;padding:7px 12px;border-radius:8px}.preview-nav{display:flex;gap:9px;align-items:center}</style></head><body><div class="workspace"><aside class="sidebar" id="sidebar"><a class="brand brand-sidebar" href="design-preview.html"><span class="brand-mark">✦</span><span>evently <small>ADMIN STUDIO</small></span></a><div class="side-label">لوحة الإدارة</div><nav class="sidenav"><a href="#" class="active">▦ &nbsp; نظرة عامة</a><a href="#">▤ &nbsp; الفعاليات والورش</a><a href="#">▱ &nbsp; التصنيفات</a><a href="#">♧ &nbsp; المستخدمون</a><a href="#">▥ &nbsp; التقارير</a><a href="#">✧ &nbsp; الإشعارات</a><a href="#">⚙ &nbsp; إعدادات الموقع</a></nav><div class="sidebar-end"><div class="tiny-note">تصميم تفاعلي قابل للتنفيذ بـLaravel</div><a class="side-back" href="design-preview.html">← عرض الموقع</a></div></aside><div class="workspace-main"><header class="workspace-top"><button class="icon-button mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><div><span class="eyebrow">EVENTLY / WORKSPACE</span><div class="top-greeting">أهلًا، مدير النظام ✦</div></div><div class="top-actions"><div class="mock-note">هذه معاينة فقط · البيانات توضيحية</div><button class="icon-button theme-toggle" data-theme-toggle>◐</button><span class="avatar">م</span></div></header><main class="workspace-content"><div class="dashboard-heading"><div><span class="section-kicker">نظرة عامة / لوحة القيادة</span><h1>كل التفاصيل، <em>في مكان واحد.</em></h1><p>تابع أداء المنصة وقم بإدارة فعالياتك بسهولة.</p></div><a href="design-preview.html" class="btn btn-primary">✚ &nbsp; إضافة ورشة جديدة</a></div><div class="kpi-grid"><div class="kpi-card"><div class="kpi-top">إجمالي الفعاليات <span class="kpi-icon teal">▦</span></div><strong>24</strong><small>فعالية وورشة ودورة</small></div><div class="kpi-card"><div class="kpi-top">التسجيلات المؤكدة <span class="kpi-icon orange">▣</span></div><strong>1,280</strong><small>حجز في مختلف الفعاليات</small></div><div class="kpi-card"><div class="kpi-top">المستخدمون <span class="kpi-icon blue">♧</span></div><strong>849</strong><small>حساب على المنصة</small></div><div class="kpi-card"><div class="kpi-top">مرات تسجيل الحضور <span class="kpi-icon purple">✓</span></div><strong>710</strong><small>حضور موثّق للجلسات</small></div></div><div class="admin-split"><section class="panel"><div class="panel-heading"><div><span class="section-kicker">إدارة المحتوى</span><h2>آخر الفعاليات</h2></div><a class="subtle-link" href="design-preview.html">عرض الكل ←</a></div><div class="table-scroll"><table class="data-table"><thead><tr><th>الفعالية</th><th>التاريخ</th><th>التسجيلات</th><th>الحالة</th></tr></thead><tbody><tr><td><div class="table-event"><img src="images/default-workshop.svg"><div><strong>تصميم واجهات المستخدم</strong><small>التصميم</small></div></div></td><td>2026/11/04</td><td>36 / 50</td><td><span class="pill pill-green">منشورة</span></td></tr><tr><td><div class="table-event"><img src="images/default-course.svg"><div><strong>تطوير الويب</strong><small>البرمجة</small></div></div></td><td>2026/11/06</td><td>65 / 80</td><td><span class="pill pill-green">منشورة</span></td></tr><tr><td><div class="table-event"><img src="images/default-event.svg"><div><strong>ملتقى الابتكار</strong><small>التقنية</small></div></div></td><td>2026/11/10</td><td>15 / 120</td><td><span class="pill pill-gray">مسودة</span></td></tr></tbody></table></div></section><section class="panel activity-panel"><div class="panel-heading"><div><span class="section-kicker">ملخص المنصة</span><h2>توزيع الفعاليات</h2></div></div><p class="muted">توزيع الفعاليات بحسب نوع النشاط.</p><div class="progress-group"><div><span>الورش</span><strong>13</strong></div><div class="progress-track"><span style="width:65%"></span></div></div><div class="progress-group"><div><span>الدورات</span><strong>7</strong></div><div class="progress-track"><span style="width:35%;background:#e0b486"></span></div></div><div class="progress-group"><div><span>الفعاليات</span><strong>4</strong></div><div class="progress-track"><span style="width:20%;background:#8ca9d2"></span></div></div><a href="design-preview.html" class="btn btn-outline btn-block">تصفح الصفحة الرئيسية ←</a></section></div></main></div></div><script src="js/evently.js"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Evently · معاينة لوحة الإدارة</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/cairo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/evently.css">
+<link rel="stylesheet" href="css/evently-pro.css">
+<link rel="stylesheet" href="css/admin-studio.css">
+<link rel="stylesheet" href="css/admin-pages.css">
+<link rel="stylesheet" href="css/admin-reference.css">
+<link rel="stylesheet" href="css/admin-approved.css">
+<link rel="stylesheet" href="css/evently-interface.css">
+<link rel="stylesheet" href="css/admin-campus.css">
+<style>
+.demo-label{font-size:.78rem;color:var(--ev-brand);background:var(--ev-highlight);padding:4px 10px;border-radius:12px}
+@media(max-width:590px){.demo-label{display:none}.ev-page-name{font-size:.86rem}.ev-page-name::after{content:"بيانات تجريبية";display:block;font-size:.67rem;color:var(--ev-sub)}}
+#demo{border:1px solid var(--ev-line);border-radius:18px;background:var(--surface);color:var(--ink);width:min(420px,92%);padding:22px;font-family:var(--campus-font)}
+#demo::backdrop{background:#062c29a6}
+#demo h2{font-size:1.12rem;margin:0 0 10px}
+#demo p{font-size:.94rem;margin:0 0 16px}
+#demo button{border:0;background:#076b58;color:#fff;border-radius:10px;padding:7px 20px;font-weight:700}
+#demo small{display:block;color:var(--ev-sub);margin:0 0 12px}
+#demo input,#demo select{display:block;width:100%;height:42px;padding:6px 12px;margin:5px 0 12px;border:1px solid var(--ev-line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#demo .demo-back{background:var(--soft);color:var(--ink);margin-inline-start:6px}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('evently-theme')||'light'}catch(e){}</script>
+</head>
+<body>
+<div class="workspace admin-studio ev-admin studio-dashboard approved-studio">
+<aside class="sidebar" id="sidebar" aria-label="لوحة الإدارة">
+    <div class="ev-identity">
+        <a class="brand" href="#admin.dashboard" aria-label="Evently">
+            <span class="brand-mark"><svg class="i" aria-hidden="true"><use href="icons.svg#spark"/></svg></span>
+            <span dir="ltr">evently<span>.</span></span>
+        </a>
+        <button type="button" data-close-sidebar aria-label="إغلاق القائمة">
+            <svg class="i"><use href="icons.svg#close"/></svg>
+        </button>
+    </div>
+    <nav class="sidenav" aria-label="القائمة الرئيسية">
+<span class="ev-group">إدارة المنصة</span>
+<a class="active" aria-current="page" href="#admin.dashboard"><svg class="i" aria-hidden="true"><use href="icons.svg#grid"/></svg>نظرة عامة</a>
+<a href="#activities"><svg class="i" aria-hidden="true"><use href="icons.svg#calendar"/></svg>الفعاليات والورش</a>
+<a href="#checkin.form"><svg class="i" aria-hidden="true"><use href="icons.svg#scan"/></svg>تسجيل الحضور</a>
+<a href="#admin.categories.index"><svg class="i" aria-hidden="true"><use href="icons.svg#layers"/></svg>التصنيفات</a>
+<a href="#admin.users.index"><svg class="i" aria-hidden="true"><use href="icons.svg#users"/></svg>المستخدمون</a>
+<a href="#admin.reports.index"><svg class="i" aria-hidden="true"><use href="icons.svg#chart"/></svg>التقارير</a>
+<span class="ev-group">التعليم والشهادات</span>
+<a href="#admin.academic.index"><svg class="i" aria-hidden="true"><use href="icons.svg#institution"/></svg>الإدارة الأكاديمية</a>
+<a href="#admin.learning.index"><svg class="i" aria-hidden="true"><use href="icons.svg#book"/></svg>المواد التعليمية</a>
+<a href="#admin.quizzes.index"><svg class="i" aria-hidden="true"><use href="icons.svg#list"/></svg>الاختبارات الإلكترونية</a>
+<a href="#admin.pro.studio"><svg class="i" aria-hidden="true"><use href="icons.svg#award"/></svg>استوديو الشهادات</a>
+<a href="#certificates.ocr"><svg class="i" aria-hidden="true"><use href="icons.svg#eye"/></svg>قراءة الشهادة</a>
+<a href="#admin.ai.index"><svg class="i" aria-hidden="true"><use href="icons.svg#spark"/></svg>المساعد الذكي</a>
+<span class="ev-group">الخدمات والإعدادات</span>
+<a href="#admin.payments.index"><svg class="i" aria-hidden="true"><use href="icons.svg#wallet"/></svg>الأسعار والمدفوعات</a>
+<a href="#admin.support.index"><svg class="i" aria-hidden="true"><use href="icons.svg#help"/></svg>مركز الدعم الفني</a>
+<a href="#admin.notifications.index"><svg class="i" aria-hidden="true"><use href="icons.svg#bell"/></svg>إرسال الإشعارات</a>
+<a href="#admin.settings.index"><svg class="i" aria-hidden="true"><use href="icons.svg#settings"/></svg>إعدادات الموقع</a>
+    </nav>
+    <div class="ev-side-footer">
+        <a href="design-preview.html"><svg class="i"><use href="icons.svg?v=2#globe"/></svg>عرض الموقع</a>
+        <button type="button" data-leave title="تسجيل الخروج" aria-label="تسجيل الخروج">
+                <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+                    <path d="M10 17l5-5-5-5m5 5H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                </svg>
+            </button>
+    </div>
+</aside>
+<button type="button" class="studio-backdrop" aria-label="إغلاق القائمة" hidden></button>
+<div class="workspace-main">
+<header class="ev-top">
+    <button type="button" class="ev-icon ev-mobile" data-studio-menu aria-label="القائمة" aria-controls="sidebar" aria-expanded="false">
+        <svg class="i"><use href="icons.svg#menu"/></svg>
+    </button>
+    <strong class="ev-page-name">لوحة إدارة Evently</strong>
+    <div class="ev-account">
+        <small class="demo-label">بيانات تجريبية</small>
+        <button type="button" class="ev-icon" data-theme-toggle aria-label="تبديل المظهر">
+            <svg class="i"><use href="icons.svg#moon"/></svg>
+            <svg class="i"><use href="icons.svg?v=2#sun"/></svg>
+        </button>
+        <a class="ev-icon" href="#notifications.index" aria-label="الإشعارات (3)">
+            <svg class="i"><use href="icons.svg#bell"/></svg>
+            <b>3</b>
+        </a>
+        <a class="ev-person" href="#profile" aria-label="الملف الشخصي">
+            <span>س</span>
+            <div><strong>سارة أحمد</strong><small>مدير المنصة</small></div>
+        </a>
+    </div>
+</header>
+<main class="workspace-content">
+<div class="ev-board">
+    <section class="ev-welcome">
+        <picture>
+            <source srcset="images/admin-campus.webp" type="image/webp">
+            <img src="images/studio-hero.svg" width="1440" height="480" alt="" fetchpriority="high">
+        </picture>
+        <div class="ev-welcome-copy">
+            <h1>مرحبًا، <bdi>سارة أحمد</bdi></h1>
+            <p><svg class="i"><use href="icons.svg#calendar"/></svg>السبت، 2 يناير 2027</p>
+            <div class="ev-shortcuts">
+                <details class="ev-create" data-disclosure>
+                    <summary class="ev-button">
+                        <svg class="i"><use href="icons.svg#plus"/></svg>إنشاء نشاط
+                        <svg class="i"><use href="icons.svg?v=2#down"/></svg>
+                    </summary>
+                    <div class="ev-popup">
+                        <a href="#create-event"><svg class="i" aria-hidden="true"><use href="icons.svg#calendar"/></svg>إضافة فعالية</a>
+<a href="#create-course"><svg class="i" aria-hidden="true"><use href="icons.svg#cap"/></svg>إضافة دورة</a>
+<a href="#create-workshop"><svg class="i" aria-hidden="true"><use href="icons.svg#tool"/></svg>إضافة ورشة</a>
+                    </div>
+                </details>
+                <a class="ev-button ev-outline" href="#checkin.form">
+                    <svg class="i"><use href="icons.svg#scan"/></svg>تسجيل الحضور
+                </a>
+            </div>
+        </div>
+    </section>
+    <section class="ev-kpis" aria-label="إحصاءات المنصة">
+        <a class="ev-tile ev-kpi" href="#activities" data-tone="jade" title="التغير عن الشهر الماضي -14%">
+ <div><span class="ev-symbol"><svg class="i" aria-hidden="true"><use href="icons.svg#calendar"/></svg></span><h2>إجمالي الأنشطة</h2></div>
+ <strong dir="ltr">128</strong>
+ <small><bdi dir="ltr">+12</bdi>هذا الشهر</small>
+ <svg class="ev-spark" viewBox="0 0 100 38" aria-hidden="true" data-points="4,7,5,8,6,9,12,8,10,9,14,12"></svg>
+</a>
+<a class="ev-tile ev-kpi" href="#courses" data-tone="blue" title="التغير عن الشهر الماضي -20%">
+ <div><span class="ev-symbol"><svg class="i" aria-hidden="true"><use href="icons.svg#cap"/></svg></span><h2>الدورات التدريبية</h2></div>
+ <strong dir="ltr">36</strong>
+ <small><bdi dir="ltr">+4</bdi>هذا الشهر</small>
+ <svg class="ev-spark" viewBox="0 0 100 38" aria-hidden="true" data-points="2,1,2,1,3,2,4,3,3,2,5,4"></svg>
+</a>
+<a class="ev-tile ev-kpi" href="#workshops" data-tone="amber" title="التغير عن الشهر الماضي +50%">
+ <div><span class="ev-symbol"><svg class="i" aria-hidden="true"><use href="icons.svg#tool"/></svg></span><h2>ورش العمل</h2></div>
+ <strong dir="ltr">52</strong>
+ <small><bdi dir="ltr">+6</bdi>هذا الشهر</small>
+ <svg class="ev-spark" viewBox="0 0 100 38" aria-hidden="true" data-points="1,3,2,4,2,5,6,3,5,4,4,6"></svg>
+</a>
+<a class="ev-tile ev-kpi" href="#admin.users.index" data-tone="violet" title="التغير عن الشهر الماضي +30%">
+ <div><span class="ev-symbol"><svg class="i" aria-hidden="true"><use href="icons.svg#users"/></svg></span><h2>المستخدمون</h2></div>
+ <strong dir="ltr">1,842</strong>
+ <small><bdi dir="ltr">+156</bdi>هذا الشهر</small>
+ <svg class="ev-spark" viewBox="0 0 100 38" aria-hidden="true" data-points="30,60,42,68,48,100,90,64,108,96,120,156"></svg>
+</a>
+    </section>
+    <div class="ev-columns">
+        <section class="ev-tile ev-trends" data-trends>
+            <div class="ev-heading">
+                <h2>التسجيل والحضور</h2>
+                <select data-period aria-label="الفترة الزمنية" hidden>
+                    <option value="3">آخر 3 أشهر</option>
+                    <option value="6" selected>آخر 6 أشهر</option>
+                    <option value="12">آخر 12 شهرًا</option>
+                </select>
+            </div>
+            <div class="ev-legend">
+                <span><i></i>التسجيلات المؤكدة</span>
+                <span><i></i>حضور الجلسات</span>
+                <button type="button" data-data-toggle hidden aria-controls="activity-data" aria-expanded="false"
+                        data-chart-label="عرض الرسم">عرض الأرقام</button>
+            </div>
+            <div class="ev-plot" hidden></div>
+            <div id="activity-data">
+                <table>
+                    <thead><tr><th>الشهر</th><th>التسجيلات المؤكدة</th><th>حضور الجلسات</th></tr></thead>
+                    <tbody>
+                        <tr data-month="2026-02" data-label="فبراير"><th scope="row">فبراير 2026</th><td>95</td><td>44</td></tr>
+<tr data-month="2026-03" data-label="مارس"><th scope="row">مارس 2026</th><td>137</td><td>82</td></tr>
+<tr data-month="2026-04" data-label="أبريل"><th scope="row">أبريل 2026</th><td>126</td><td>68</td></tr>
+<tr data-month="2026-05" data-label="مايو"><th scope="row">مايو 2026</th><td>192</td><td>143</td></tr>
+<tr data-month="2026-06" data-label="يونيو"><th scope="row">يونيو 2026</th><td>180</td><td>127</td></tr>
+<tr data-month="2026-07" data-label="يوليو"><th scope="row">يوليو 2026</th><td>173</td><td>113</td></tr>
+<tr data-month="2026-08" data-label="أغسطس"><th scope="row">أغسطس 2026</th><td>140</td><td>85</td></tr>
+<tr data-month="2026-09" data-label="سبتمبر"><th scope="row">سبتمبر 2026</th><td>225</td><td>148</td></tr>
+<tr data-month="2026-10" data-label="أكتوبر"><th scope="row">أكتوبر 2026</th><td>196</td><td>129</td></tr>
+<tr data-month="2026-11" data-label="نوفمبر"><th scope="row">نوفمبر 2026</th><td>335</td><td>220</td></tr>
+<tr data-month="2026-12" data-label="ديسمبر"><th scope="row">ديسمبر 2026</th><td>299</td><td>195</td></tr>
+<tr data-month="2027-01" data-label="يناير"><th scope="row">يناير 2027</th><td>420</td><td>302</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="ev-tile ev-summary">
+            <div class="ev-heading">
+                <h2>نسبة الحضور</h2>
+                <a href="#admin.reports.index">التقارير</a>
+            </div>
+            <div class="ev-summary-body">
+                <div class="ev-donut">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle cx="60" cy="60" r="51" class="ev-absent"/>
+                        <circle cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="84 100"
+                                transform="rotate(-90 60 60)" class="ev-present"/>
+                    </svg>
+                    <div>
+                        <strong dir="ltr">84%</strong>
+                        <small>حضور</small>
+                    </div>
+                </div>
+                <dl>
+                    <div><dt>حضر</dt><dd>1,024</dd></div><div><dt>غاب</dt><dd>196</dd></div><div><dt>المسجلون</dt><dd>1,220</dd></div>
+                </dl>
+            </div>
+            <p>يُحتسب الحضور عند حضور جلسة واحدة على الأقل في نشاط منتهٍ.</p>
+        </section>
+    </div>
+    <div class="ev-columns ev-lower" id="activities">
+        <section class="ev-tile ev-activities">
+    <div class="ev-heading">
+        <h2>أحدث الأنشطة</h2>
+        <a href="#all">عرض الكل</a>
+    </div>
+    <form class="ev-filters" action="#activities"><div class="ev-query">
+            <input type="search" name="q" maxlength="120" value=""
+                   placeholder="ابحث بالعنوان أو المكان" aria-label="البحث في الأنشطة">
+            <button type="submit" class="ev-icon" aria-label="بحث"><svg class="i"><use href="icons.svg#search"/></svg></button>
+        </div>
+        <select name="type" aria-label="النوع">
+            <option value="all">كل الأنواع</option><option value="course">الدورات</option><option value="workshop">الورش</option><option value="event">الفعاليات</option>
+        </select>
+        <details class="ev-more" >
+            <summary class="ev-icon" aria-label="خيارات التصفية" title="خيارات التصفية">
+                <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.3"/><circle cx="14" cy="17" r="2.3"/>
+                </svg>
+            </summary>
+            <div class="ev-fields">
+                <label>التصنيف
+                    <select name="category_id">
+                        <option value="">كل التصنيفات</option>
+                        <option value="1">التقنية</option><option value="2">التصميم</option><option value="3">الأعمال</option>
+                    </select>
+                </label>
+                <label>الحالة
+                    <select name="status">
+                        <option value="">كل الحالات</option>
+                        <option value="published">منشورة</option><option value="draft">مسودة</option><option value="completed">مكتملة</option>
+                    </select>
+                </label>
+                <label>من تاريخ<input type="date" name="from" value=""></label>
+                <label>إلى تاريخ<input type="date" name="to" value=""></label>
+                <button class="ev-button">تطبيق</button>
+                <a class="ev-button ev-outline" href="#reset">مسح الفلاتر</a>
+            </div>
+        </details>
+        <nav class="ev-switch" aria-label="طريقة العرض">
+            <a class="ev-icon" href="#list" aria-current="true" aria-label="عرض القائمة"><svg class="i" aria-hidden="true"><use href="icons.svg#list"/></svg></a><a class="ev-icon" href="#grid" aria-label="عرض البطاقات"><svg class="i" aria-hidden="true"><use href="icons.svg#grid"/></svg></a>
+        </nav>
+    </form>
+    <div class="ev-items ev-list"></div>
+    <div class="ev-empty" hidden>لا توجد أنشطة مطابقة. <a href="#reset">مسح الفلاتر</a></div>
+</section>
+        <section class="ev-tile ev-next">
+            <div class="ev-heading">
+                <h2>الفعاليات القادمة</h2>
+                <a href="#calendar"><svg class="i"><use href="icons.svg#calendar"/></svg>التقويم</a>
+            </div>
+            <div id="agenda"></div>
+        </section>
+    </div>
+</div>
+</main>
+</div>
+<dialog id="demo" aria-labelledby="demo-title"><h2 id="demo-title"></h2><div id="demo-body"></div>
+<small>معاينة ببيانات تجريبية. تزول التغييرات عند إعادة تحميل الصفحة.</small>
+<form method="dialog"><button class="demo-close">إغلاق</button></form></dialog>
+</div>
+<script src="js/evently.js"></script>
+<script src="js/admin-campus.js"></script>
+<script src="js/admin-preview.js"></script>
+</body>
+</html>
