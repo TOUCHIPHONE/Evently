@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','تذكرة الدعم')
 @section('content')
+<div class="evently-module">
 <section class="container" style="padding-block:24px">
 @php $statuses=['open'=>'مفتوحة','waiting'=>'بانتظار المشارك','closed'=>'مغلقة'];$priorities=['low'=>'منخفضة','normal'=>'عادية','high'=>'عالية']; @endphp
 <a href="{{ route($admin?'admin.support.index':'support.index') }}">العودة إلى مركز الدعم</a>
@@ -17,4 +18,5 @@
 <form method="post" action="{{ route($admin?'admin.support.reply':'support.reply',$ticket) }}" class="stack-form panel" style="padding:20px">@csrf<label>إضافة رد<textarea name="body" rows="5" maxlength="5000" required></textarea></label><button class="btn btn-primary">إرسال الرد</button></form>
 @else<p>هذه التذكرة مغلقة. يمكنك التواصل مع الإدارة لطلب إعادة فتحها.</p>@endif
 </section>
+</div>
 @endsection
