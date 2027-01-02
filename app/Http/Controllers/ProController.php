@@ -135,7 +135,9 @@ class ProController extends Controller
             ['title' => 'إنجاز موثق', 'earned' => $certificates->count() >= 1, 'hint' => 'استحقاق أول شهادة'],
         ];
 
-        return view('pro.passport', compact('registrations', 'attendedEvents', 'hours', 'certificates', 'badges'));
+        $completed = $certificates->filter(fn ($r) => in_array($r->event->type, ['course','workshop'], true))->count();
+        $rewards = \App\Services\ParticipantRewards::forCompleted($completed);
+        return view('pro.passport', compact('registrations', 'attendedEvents', 'hours', 'certificates', 'badges', 'rewards'));
     }
 
     public function recommendations(Request $request)

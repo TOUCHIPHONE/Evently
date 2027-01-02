@@ -1,0 +1,3 @@
+# Account security
+No Google login or two-factor authentication is added. Existing email/password login is retained.
+Password recovery uses Laravel's password broker and an expiring single-use token. Configure APP_URL with the actual HTTPS site URL (localhost for local testing), and configure a real SMTP mailer before enabling recovery. Do not use the log mailer for password recovery. Keep credentials in the ignored server .env. Do not log recovery URLs at the reverse proxy. Existing password hashes are preserved. Account email/password changes require the current password. Verify email delivery and reset flow on a test deployment. SMTP is not configured by this change.

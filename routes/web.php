@@ -17,14 +17,48 @@ Route::get('/events',[PublicEventController::class,'index'])->name('events.index
 Route::get('/events/{event:slug}',[PublicEventController::class,'show'])->name('events.show');
 Route::get('/calendar',[EngagementController::class,'calendar'])->name('calendar');
 Route::get('/certificates/verify/{code}',[CertificateController::class,'verify'])->name('certificates.verify')->where('code','[A-Za-z0-9]{48}');
+Route::post('/webhooks/telegram',[\App\Http\Controllers\NotificationChannelController::class,'telegram'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:120,1');
+Route::get('/webhooks/whatsapp',[\App\Http\Controllers\NotificationChannelController::class,'whatsappVerify'])->middleware('throttle:30,1');
+Route::post('/webhooks/whatsapp',[\App\Http\Controllers\NotificationChannelController::class,'whatsapp'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:120,1');
+Route::post('/locale',function(\Illuminate\Http\Request $request){
+ $data=$request->validate(['locale'=>'required|in:ar,en']);
+ $request->session()->put('evently_locale',$data['locale']);
+ return back();
+})->middleware('throttle:20,1')->name('locale.update');
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginForm'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:6,1');
+ Route::get('/forgot-password',[\App\Http\Controllers\PasswordResetController::class,'forgot'])->name('password.request');
+ Route::post('/forgot-password',[\App\Http\Controllers\PasswordResetController::class,'send'])->middleware('throttle:5,1')->name('password.email');
+ Route::get('/reset-password/{token}',[\App\Http\Controllers\PasswordResetController::class,'form'])->name('password.reset');
+ Route::post('/reset-password',[\App\Http\Controllers\PasswordResetController::class,'reset'])->middleware('throttle:5,1')->name('password.update');
  Route::get('/register',[AuthController::class,'registerForm'])->name('register');Route::post('/register',[AuthController::class,'register'])->middleware('throttle:6,1');
 });
 Route::middleware(['auth','active'])->group(function(){
+ Route::middleware('role:participant,organizer')->group(function(){
+  Route::get('/support',[\App\Http\Controllers\SupportController::class,'index'])->name('support.index');
+  Route::post('/support',[\App\Http\Controllers\SupportController::class,'store'])->middleware('throttle:5,1')->name('support.store');
+  Route::get('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'show'])->name('support.show');
+  Route::post('/support/{ticket}/reply',[\App\Http\Controllers\SupportController::class,'reply'])->middleware('throttle:10,1')->name('support.reply');
+ });
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
+ Route::middleware('role:participant,admin')->group(function(){
+  Route::get('/certificates/ocr',[\App\Http\Controllers\CertificateOcrController::class,'index'])->name('certificates.ocr');
+  Route::post('/certificates/ocr',[\App\Http\Controllers\CertificateOcrController::class,'scan'])->middleware('throttle:3,1')->name('certificates.ocr.scan');
+ });
  Route::middleware('role:participant')->group(function(){
+  Route::get('/my/payments',[\App\Http\Controllers\PaymentController::class,'index'])->name('payments.index');
+  Route::post('/events/{event}/payment',[\App\Http\Controllers\PaymentController::class,'requestPayment'])->middleware('throttle:5,1')->name('payments.request');
+  Route::get('/my/channels',[\App\Http\Controllers\NotificationChannelController::class,'index'])->name('channels.index');
+  Route::post('/my/channels/{channel}',[\App\Http\Controllers\NotificationChannelController::class,'link'])->whereIn('channel',['telegram','whatsapp'])->middleware('throttle:5,1')->name('channels.link');
+  Route::delete('/my/channels/{channel}',[\App\Http\Controllers\NotificationChannelController::class,'unlink'])->whereIn('channel',['telegram','whatsapp'])->name('channels.unlink');
+  Route::get('/my/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
+  Route::post('/my/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
+  Route::get('/my/quizzes',[\App\Http\Controllers\QuizController::class,'index'])->name('quizzes.index');
+  Route::get('/my/quizzes/{quiz}',[\App\Http\Controllers\QuizController::class,'show'])->name('quizzes.show');
+  Route::post('/my/quizzes/{quiz}/start',[\App\Http\Controllers\QuizController::class,'start'])->name('quizzes.start')->middleware('throttle:10,1');
+  Route::post('/my/quizzes/{quiz}/submit',[\App\Http\Controllers\QuizController::class,'submit'])->name('quizzes.submit')->middleware('throttle:10,1');
+  Route::get('/my/learning',[\App\Http\Controllers\LearningMaterialController::class,'participant'])->name('learning.participant');
   Route::get('/my',[AccountController::class,'dashboard'])->name('account.dashboard');
   Route::get('/my/certificates',[AccountController::class,'certificates'])->name('account.certificates');
   Route::get('/my/passport',[ProController::class,'passport'])->name('pro.passport');
@@ -59,6 +93,29 @@ Route::middleware(['auth','active'])->group(function(){
    Route::get('/events/{id}',[OrganizerController::class,'show'])->name('events.show');
  });
  Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function(){
+  Route::get('/support',[\App\Http\Controllers\SupportController::class,'index'])->name('support.index');
+  Route::get('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'show'])->name('support.show');
+  Route::post('/support/{ticket}/reply',[\App\Http\Controllers\SupportController::class,'reply'])->middleware('throttle:20,1')->name('support.reply');
+  Route::put('/support/{ticket}',[\App\Http\Controllers\SupportController::class,'update'])->name('support.update');
+  Route::get('/payments',[\App\Http\Controllers\PaymentController::class,'index'])->name('payments.index');
+  Route::put('/payments/events/{event}/price',[\App\Http\Controllers\PaymentController::class,'price'])->name('payments.price');
+  Route::post('/payments/{order}/confirm',[\App\Http\Controllers\PaymentController::class,'confirm'])->name('payments.confirm');
+  Route::post('/payments/{order}/reject',[\App\Http\Controllers\PaymentController::class,'reject'])->name('payments.reject');
+  Route::get('/ai',[\App\Http\Controllers\AiController::class,'index'])->name('ai.index');
+  Route::post('/ai',[\App\Http\Controllers\AiController::class,'generate'])->middleware('throttle:4,1')->name('ai.generate');
+  Route::get('/academic',[Admin\AcademicController::class,'index'])->name('academic.index');
+  Route::post('/academic/universities',[Admin\AcademicController::class,'university'])->name('academic.university');
+  Route::post('/academic/colleges',[Admin\AcademicController::class,'college'])->name('academic.college');
+  Route::post('/academic/departments',[Admin\AcademicController::class,'department'])->name('academic.department');
+  Route::post('/academic/trainers',[Admin\AcademicController::class,'trainer'])->name('academic.trainer');
+  Route::put('/academic/trainers/{trainer}',[Admin\AcademicController::class,'updateTrainer'])->whereNumber('trainer')->name('academic.trainer.update');
+  Route::put('/academic/events/{event}',[Admin\AcademicController::class,'assignEvent'])->name('academic.event');
+  Route::put('/academic/participants/{user}',[Admin\AcademicController::class,'assignParticipant'])->name('academic.participant');
+  Route::get('/quizzes',[\App\Http\Controllers\QuizController::class,'admin'])->name('quizzes.index');
+  Route::post('/quizzes',[\App\Http\Controllers\QuizController::class,'store'])->name('quizzes.store');
+  Route::get('/learning',[\App\Http\Controllers\LearningMaterialController::class,'admin'])->name('learning.index');
+  Route::post('/learning',[\App\Http\Controllers\LearningMaterialController::class,'store'])->name('learning.store');
+  Route::delete('/learning/{material}',[\App\Http\Controllers\LearningMaterialController::class,'destroy'])->name('learning.destroy');
   Route::get('/',[Admin\DashboardController::class,'index'])->name('dashboard');
   Route::get('/events',[Admin\EventController::class,'index'])->name('events.index');
   Route::get('/events/create',[Admin\EventController::class,'create'])->name('events.create');

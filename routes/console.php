@@ -53,3 +53,23 @@ Artisan::command('evently:notify-certificates', function () {
         });
     $this->info('عدد إشعارات الشهادات الجديدة: '.$count);
 })->purpose('إشعار المشاركين الذين استوفوا شروط الشهادة بعد انتهاء الفعالية');
+
+Artisan::command('evently:external-reminders',function(){
+ $accepted=app(\App\Services\ExternalReminderService::class)->dispatch();
+ $this->info('عدد التذكيرات المقبولة لدى مزود الخدمة: '.$accepted);
+})->purpose('إرسال تذكيرات اختيارية للفعاليات المحجوزة خلال 24 ساعة');
+
+\Illuminate\Support\Facades\Schedule::command('evently:external-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('evently:backup-db',function(){
+ try{
+  $name=app(\App\Services\DatabaseBackupService::class)->run();
+  $this->info('تم إنشاء النسخة المشفرة: '.$name);
+  return Command::SUCCESS;
+ }catch(\Throwable $e){
+  $this->error('تعذر إنشاء النسخة المشفرة. تحقق من الإعدادات وصلاحيات أداة النسخ.');
+  return Command::FAILURE;
+ }
+})->purpose('نسخ قاعدة البيانات إلى ملف مشفر خارج المجلد العام');
+
+\Illuminate\Support\Facades\Schedule::command('evently:backup-db')->dailyAt('02:00')->timezone(config('app.timezone'))->when(fn()=>config('evently_backup.enabled'))->withoutOverlapping(30);

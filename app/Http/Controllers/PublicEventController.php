@@ -32,5 +32,7 @@ class PublicEventController extends Controller {
     'myRegistration'=>auth()->check()?auth()->user()->registrations()->where('event_id',$event->id)->first():null,
     'isFavorite'=>auth()->check() && auth()->user()->favorites()->where('event_id',$event->id)->exists(),
     'myRating'=>auth()->check()?auth()->user()->ratings()->where('event_id',$event->id)->first():null,
+    'directoryTrainer'=>$event->trainer_id?\Illuminate\Support\Facades\DB::table('trainers')->where('id',$event->trainer_id)->first(['name','specialty','bio']):null,
+    'academicDepartment'=>$event->academic_department_id?\Illuminate\Support\Facades\DB::table('academic_departments as d')->join('colleges as c','c.id','=','d.college_id')->join('universities as u','u.id','=','c.university_id')->where('d.id',$event->academic_department_id)->first(['d.name','c.name as college','u.name as university']):null,
     'averageRating'=>$event->ratings()->avg('rating')]);}
 }

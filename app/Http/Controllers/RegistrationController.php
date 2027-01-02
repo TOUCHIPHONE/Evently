@@ -16,6 +16,7 @@ class RegistrationController extends Controller {
   abort_unless($r->user()->isParticipant(),403);
   DB::transaction(function() use ($r,$event){
    $locked=Event::whereKey($event->id)->lockForUpdate()->firstOrFail();
+   if((int)$locked->price_iqd>0)throw ValidationException::withMessages(['event'=>'هذه الفعالية مدفوعة. استخدم طلب الدفع.']);
    if(!$locked->isBookable())throw ValidationException::withMessages(['event'=>'الحجز مغلق لهذه الفعالية.']);
    $old=Registration::where('user_id',$r->user()->id)->where('event_id',$locked->id)->first();
    if($old?->status==='confirmed')throw ValidationException::withMessages(['event'=>'أنت مسجل بالفعل في هذه الفعالية.']);
@@ -33,6 +34,7 @@ class RegistrationController extends Controller {
   DB::transaction(function()use($registration){
    $event=Event::whereKey($registration->event_id)->lockForUpdate()->firstOrFail();
    $fresh=Registration::whereKey($registration->id)->lockForUpdate()->firstOrFail();
+   if(\App\Models\PaymentOrder::where('registration_id',$fresh->id)->where('status','paid')->exists())throw ValidationException::withMessages(['registration'=>'لإلغاء تسجيل مدفوع، يرجى التواصل مع الدعم الفني.']);
    if($fresh->status!=='confirmed')throw ValidationException::withMessages(['registration'=>'هذا التسجيل ملغى مسبقاً.']);
    if(!$event->cancellation_ends_at || now()->gt($event->cancellation_ends_at) || $fresh->attendance()->exists())
     throw ValidationException::withMessages(['registration'=>'انتهت فترة الإلغاء أو تم تسجيل الحضور.']);

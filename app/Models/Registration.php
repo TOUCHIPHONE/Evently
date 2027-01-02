@@ -15,11 +15,19 @@ class Registration extends Model {
   return [$attended,$total];
  }
  public function token():string{return Crypt::decryptString($this->ticket_secret_encrypted);}
+ public function passedRequiredQuizzes():bool {
+  return !EventQuiz::where('event_id',$this->event_id)
+   ->where('required_for_certificate',true)
+   ->whereDoesntHave('attempts',fn($q)=>$q->where('registration_id',$this->id)->where('passed',true)->whereNotNull('submitted_at'))
+   ->exists();
+ }
  public function eligible():bool {
   $event=$this->event; if($this->status!=='confirmed' || now()->lt($event->ends_at) || $event->status==='cancelled')return false;
   $total=$event->relationLoaded('sessions') ? $event->sessions->count() : $event->sessions()->count();
   if(!$total)return false;
   $present=$this->relationLoaded('attendance') ? $this->attendance->count() : $this->attendance()->count();
-  return ($present*100/$total)>=$event->certificate_threshold;
+  if (($present*100/$total)<$event->certificate_threshold) return false;
+  // Previously issued certificates retain their original eligibility rules.
+  return ($this->relationLoaded('certificate')?$this->certificate!==null:$this->certificate()->exists()) || $this->passedRequiredQuizzes();
  }
 }
