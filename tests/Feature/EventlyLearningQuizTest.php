@@ -200,4 +200,29 @@ class EventlyLearningQuizTest extends TestCase {
   $this->actingAs($member)->delete(route('registrations.cancel',$paidRegistration))->assertSessionHasErrors('registration');
   $this->assertSame('confirmed',$paidRegistration->fresh()->status);
  }
+
+ public function test_ocr_serial_parser_and_authorized_certificate_matching():void {
+  [$admin,$member,$outsider,$event,$quiz,$registration]=$this->fixture();
+  $number='EV-2027-ABC123XYZ';
+  $certificate=\App\Models\Certificate::create(['registration_id'=>$registration->id,'number'=>$number,'verification_code'=>str_repeat('x',48),'issued_at'=>now()]);
+  $service=new \App\Services\CertificateOcr();
+  $this->assertSame([$number],$service->extractNumbers("Certificate EV – 2027 – abc123xyz\n".$number));
+  config(['evently_ocr.enabled'=>false]);
+  $this->actingAs($member)->get(route('certificates.ocr'))->assertOk();
+  $this->post(route('certificates.ocr.scan'))->assertStatus(503);
+  config(['evently_ocr.enabled'=>true]);
+  $this->mock(\App\Services\CertificateOcr::class,function($mock)use($number){
+   $mock->shouldReceive('enabled')->andReturn(true);
+   $mock->shouldReceive('read')->andReturn([$number]);
+  });
+  $image=fn()=>\Illuminate\Http\UploadedFile::fake()->image('certificate.png',200,200);
+  $this->post(route('certificates.ocr.scan'),['image'=>$image()])->assertOk()->assertSee($number)->assertSee(route('certificates.verify',$certificate->verification_code));
+  $this->actingAs($outsider)->post(route('certificates.ocr.scan'),['image'=>$image()])->assertOk()->assertDontSee($number)->assertDontSee($certificate->verification_code);
+  $certificate->update(['revoked_at'=>now()]);
+  $this->actingAs($admin)->post(route('certificates.ocr.scan'),['image'=>$image()])->assertOk()->assertSee($number)->assertSee('الشهادة ملغاة')->assertDontSee($certificate->verification_code);
+ }
+ public function test_english_event_details_preserve_database_content():void {
+  [$admin,$member,$outsider,$event]=$this->fixture();
+  $this->withSession(['evently_locale'=>'en'])->get(route('events.show',$event->slug))->assertOk()->assertSee('Participation information')->assertSee('Session schedule')->assertSee('Test course');
+ }
 }
