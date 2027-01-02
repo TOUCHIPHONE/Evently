@@ -20,6 +20,11 @@ Route::get('/certificates/verify/{code}',[CertificateController::class,'verify']
 Route::post('/webhooks/telegram',[\App\Http\Controllers\NotificationChannelController::class,'telegram'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:120,1');
 Route::get('/webhooks/whatsapp',[\App\Http\Controllers\NotificationChannelController::class,'whatsappVerify'])->middleware('throttle:30,1');
 Route::post('/webhooks/whatsapp',[\App\Http\Controllers\NotificationChannelController::class,'whatsapp'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:120,1');
+Route::post('/locale',function(\Illuminate\Http\Request $request){
+ $data=$request->validate(['locale'=>'required|in:ar,en']);
+ $request->session()->put('evently_locale',$data['locale']);
+ return back();
+})->middleware('throttle:20,1')->name('locale.update');
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginForm'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:6,1');
  Route::get('/forgot-password',[\App\Http\Controllers\PasswordResetController::class,'forgot'])->name('password.request');
