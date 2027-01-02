@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title','اختباراتي')
+@section('title',__('اختباراتي'))
 @section('content')
-<section class="container" style="padding-block:40px"><h1>اختباراتي</h1><p>اختبارات الفعاليات والدورات المسجل بها.</p>
-@forelse($quizzes as $quiz)<article class="card" style="padding:20px;margin-block:12px"><h2>{{ $quiz->title }}</h2><p>{{ $quiz->event->title }} · {{ $quiz->duration_minutes }} دقيقة · النجاح {{ $quiz->pass_percent }}% · {{ $quiz->required_for_certificate?'إلزامي للشهادة':'اختياري' }}</p><a class="btn btn-dark" href="{{ route('quizzes.show',$quiz) }}">عرض الاختبار</a></article>@empty<p>لا توجد اختبارات متاحة.</p>@endforelse
+<section class="evently-module"><h1>{{ __('اختباراتي') }}</h1><p>{{ __('اختبارات الفعاليات والدورات المسجل بها.') }}</p>
+<div class="evently-module-grid">@forelse($quizzes as $quiz)<article class="card" style="padding:20px;margin-block:12px"><h2>{{ $quiz->title }}</h2><p>{{ $quiz->event->title }} · {{ $quiz->duration_minutes }} {{ __('دقيقة') }} · {{ __('النجاح') }} {{ $quiz->pass_percent }}% · {{ $quiz->required_for_certificate?__('إلزامي للشهادة'):__('اختياري') }}</p><a class="btn btn-dark" href="{{ route('quizzes.show',$quiz) }}">{{ __('عرض الاختبار') }}</a></article>@empty<p class="evently-module-empty">{{ __('لا توجد اختبارات متاحة.') }}</p>@endforelse</div>
 {{ $quizzes->links() }}</section>
 @endsection
