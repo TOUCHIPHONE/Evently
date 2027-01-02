@@ -42,6 +42,10 @@ Route::middleware(['auth','active'])->group(function(){
  });
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/profile',[AuthController::class,'profile'])->name('profile');Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
+ Route::middleware('role:participant,admin')->group(function(){
+  Route::get('/certificates/ocr',[\App\Http\Controllers\CertificateOcrController::class,'index'])->name('certificates.ocr');
+  Route::post('/certificates/ocr',[\App\Http\Controllers\CertificateOcrController::class,'scan'])->middleware('throttle:3,1')->name('certificates.ocr.scan');
+ });
  Route::middleware('role:participant')->group(function(){
   Route::get('/my/payments',[\App\Http\Controllers\PaymentController::class,'index'])->name('payments.index');
   Route::post('/events/{event}/payment',[\App\Http\Controllers\PaymentController::class,'requestPayment'])->middleware('throttle:5,1')->name('payments.request');
