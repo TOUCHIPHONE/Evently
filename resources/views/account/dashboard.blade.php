@@ -15,6 +15,8 @@
         <div class="member-hero-art" aria-hidden="true"><img src="{{ asset('images/member-journey.svg') }}" alt=""></div>
     </div>
 
+    @include('partials.learning-links')
+
     <nav class="member-tabs" aria-label="قائمة حساب المشارك">
         <a class="active" href="{{ route('account.dashboard') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#grid"></use></svg> نظرة عامة</a>
         <a href="{{ route('my.registrations') }}"><svg class="i"><use href="{{ asset('icons.svg') }}#calendar"></use></svg> دوراتي وورشاتي</a>

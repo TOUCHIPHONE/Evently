@@ -1,10 +1,14 @@
 @extends('layouts.app')
-@section('title','المواد التعليمية')
+@section('title',__('المواد التعليمية'))
 @section('content')
 <div class="evently-module">
+@include('partials.module-header',[
+    'icon'=>'book', 'heading'=>__('مكتبة المحتوى التعليمي'),
+    'intro'=>__('أضف محاضرات وملاحظات للمشاركين المسجلين في كل فعالية.')
+])
+
 <div class="card" style="padding:24px;margin-bottom:24px">
-<h1>مكتبة المحتوى التعليمي</h1>
-<p>أضف محاضرات وملاحظات للمشاركين المسجلين في كل فعالية.</p>
+
 <form method="post" action="{{ route('admin.learning.store') }}" style="display:grid;gap:12px">
 @csrf
 <label>الفعالية <select name="event_id" required>@foreach($events as $event)<option value="{{ $event->id }}" @selected(old('event_id')==$event->id)>{{ $event->title }}</option>@endforeach</select></label>
@@ -18,9 +22,9 @@
 <article class="card" style="padding:20px;margin-bottom:12px">
 <h2>{{ $material->title }}</h2><p>{{ $material->event->title }}</p>
 <p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ $material->content }}</p>
-<form method="post" action="{{ route('admin.learning.destroy',$material) }}">@csrf @method('DELETE')<button class="btn" type="submit" onclick="return confirm('حذف المادة؟')">حذف</button></form>
+<form method="post" action="{{ route('admin.learning.destroy',$material) }}">@csrf @method('DELETE')<button class="btn btn-text-danger" type="submit" onclick="return confirm('حذف المادة؟')">حذف</button></form>
 </article>
 @empty<p>لا توجد مواد تعليمية بعد.</p>@endforelse
-{{ $materials->links() }}
+{{ $materials->links('partials.pagination') }}
 </div>
 @endsection

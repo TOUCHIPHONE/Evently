@@ -1,4 +1,7 @@
-<form class="evently-language" action="{{ route('locale.update') }}" method="post" aria-label="{{ __('اللغة') }}">@csrf
-<button name="locale" value="ar" type="submit" lang="ar" @if(app()->getLocale()==='ar') aria-current="true" @endif>عربي</button>
-<button name="locale" value="en" type="submit" lang="en" @if(app()->getLocale()==='en') aria-current="true" @endif>EN</button>
+<form class="evently-language" action="{{ route('locale.update') }}" method="post" aria-label="{{ __('اللغة') }}">
+    @csrf
+    <button name="locale" value="{{ app()->getLocale()==='ar'?'en':'ar' }}" type="submit">
+        <svg class="i" aria-hidden="true"><use href="{{ asset('icons.svg') }}?v=2#globe"/></svg>
+        @if(app()->getLocale()==='ar')<span lang="en" aria-label="English">EN</span>@else<span lang="ar">عربي</span>@endif
+    </button>
 </form>

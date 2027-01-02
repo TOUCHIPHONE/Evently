@@ -25,7 +25,11 @@ class PublicEventController extends Controller {
     $events->where('organization_name',$filter['organization']);
    }
    if($r->filled('date')){ $r->validate(['date'=>'date_format:Y-m-d']);$events->whereDate('starts_at',$r->query('date')); }
-   return view('public.events',['events'=>$events->orderBy('starts_at')->paginate(9)->withQueryString(),'categories'=>Category::orderBy('name')->get()]);
+   $page=$events->orderBy('starts_at')->paginate(9)->withQueryString();
+   $favoriteIds=$r->user()?->isParticipant()
+     ? $r->user()->favorites()->whereIn('event_id',$page->pluck('id'))->pluck('event_id')->all()
+     : [];
+   return view('public.events',['events'=>$page,'favoriteIds'=>$favoriteIds,'categories'=>Category::orderBy('name')->get()]);
  }
  public function show(Event $event){abort_unless($event->status==='published',404);
    return view('public.show',['event'=>$event->load(['category','sessions','organizers'])->loadCount(['registrations as confirmed_count'=>fn($q)=>$q->where('status','confirmed')]),

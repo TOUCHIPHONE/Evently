@@ -1,9 +1,14 @@
 @extends('layouts.app')
-@section('title','الاختبارات الإلكترونية')
+@section('title',__('الاختبارات الإلكترونية'))
 @section('content')
 <div class="evently-module">
+@include('partials.module-header',[
+    'icon'=>'list', 'heading'=>__('إدارة الاختبارات الإلكترونية'),
+    'intro'=>__('إنشاء اختبار للدورة، مع محاولة واحدة لكل تسجيل وتصحيح آلي. يمكن جعل اجتياز الاختبار شرطاً لإصدار الشهادة الجديدة.')
+])
+
 <section class="card" style="padding:24px;margin-bottom:20px">
-<h1>إدارة الاختبارات الإلكترونية</h1><p>إنشاء اختبار للدورة، مع محاولة واحدة لكل تسجيل وتصحيح آلي. يمكن جعل اجتياز الاختبار شرطاً لإصدار الشهادة الجديدة.</p>
+
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 <form method="post" action="{{ route('admin.quizzes.store') }}" style="display:grid;gap:12px">
 @csrf
@@ -22,7 +27,7 @@
 <button class="btn btn-dark" type="submit">حفظ الاختبار</button>
 </form></section>
 @forelse($quizzes as $quiz)<article class="card" style="padding:16px;margin-block:12px"><h2>{{ $quiz->title }}</h2><p>{{ $quiz->event->title }} · {{ $quiz->duration_minutes }} دقيقة · النجاح {{ $quiz->pass_percent }}% · {{ $quiz->attempts_count }} محاولة · {{ $quiz->required_for_certificate?'إلزامي للشهادة':'اختياري' }}</p></article>@empty<p>لا توجد اختبارات بعد.</p>@endforelse
-{{ $quizzes->links() }}
+{{ $quizzes->links('partials.pagination') }}
 </div>
 @endsection
 @push('scripts')

@@ -32,3 +32,43 @@
     });const remove=document.createElement('button');remove.type='button';remove.className='icon-button sm red remove-session';remove.title='حذف الجلسة';remove.textContent='×';div.appendChild(remove);holder.appendChild(div);
   });
 })();
+
+(() => {
+  const header = document.querySelector('.campus-nav');
+  if (!header) return;
+
+  const menu = header.querySelector('.mobile-menu');
+  const nav = header.querySelector('#siteNav');
+  const space = header.querySelector('.campus-space');
+  const compact = matchMedia('(max-width: 1050px)');
+  function toggle(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+    if (!open && space) space.open = false;
+  }
+  menu.addEventListener('click', event => {
+    const opening = !nav.classList.contains('open');
+    toggle(opening);
+    if (opening && event.detail === 0) nav.querySelector('a')?.focus();
+  });
+  document.addEventListener('click', event => {
+    if (menu.contains(event.target)) return;
+    if (!header.contains(event.target) || event.target.closest('a')) toggle(false);
+    else if (space && !space.contains(event.target)) space.open = false;
+  });
+  document.addEventListener('focusin', event => {
+    if (!header.contains(event.target)) toggle(false);
+    if (space?.open && !space.contains(event.target)) space.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (space?.open) {
+      space.open = false;
+      space.querySelector('summary').focus();
+    } else if (nav.classList.contains('open')) {
+      toggle(false);
+      menu.focus();
+    }
+  });
+  compact.addEventListener('change', () => toggle(false));
+})();
