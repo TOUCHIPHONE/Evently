@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','المساعد الذكي')
 @section('content')
+<div class="evently-module">
 <section class="container" style="padding-block:28px">
 <div class="panel" style="padding:24px;margin-block:16px">
 <h1>Evently AI — المساعد الذكي</h1>
@@ -23,4 +24,5 @@
 </div>
 @if($result!==null)<article class="panel" style="padding:24px"><h2>النتيجة المقترحة</h2><p>قد تتضمن الإجابة أخطاء. راجعها قبل استخدامها أو اعتماد الأسئلة. لا يتم نشرها تلقائياً.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit">{{ $result }}</pre></article>@endif
 </section>
+</div>
 @endsection
