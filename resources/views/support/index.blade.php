@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title','مركز الدعم الفني')
 @section('content')
+<div class="evently-module">
 <section class="container" style="padding-block:24px">
 <h1>مركز الدعم الفني</h1><p>{{ $admin?'إدارة طلبات المساعدة ومتابعة الردود.':'أرسل استفسارك وتابع الردود من الإدارة.' }}</p>
 @php $categories=['account'=>'الحساب','booking'=>'الحجز','certificate'=>'الشهادات','learning'=>'التعليم والاختبارات','technical'=>'مشكلة تقنية','other'=>'أخرى']; $statuses=['open'=>'مفتوحة','waiting'=>'بانتظار المشارك','closed'=>'مغلقة']; $priorities=['low'=>'منخفضة','normal'=>'عادية','high'=>'عالية']; @endphp
@@ -18,4 +19,5 @@
 @forelse($tickets as $ticket)<tr><td><a href="{{ route($admin?'admin.support.show':'support.show',$ticket) }}">#{{ $ticket->id }} — {{ $ticket->subject }}</a></td>@if($admin)<td>{{ $ticket->user->name }}</td>@endif<td>{{ $categories[$ticket->category] }}</td><td>{{ $statuses[$ticket->status] }}</td><td>{{ $priorities[$ticket->priority] }}</td><td>{{ $ticket->updated_at->format('Y-m-d H:i') }}</td></tr>@empty<tr><td colspan="{{ $admin?6:5 }}">لا توجد تذاكر.</td></tr>@endforelse
 </tbody></table></div>{{ $tickets->links() }}
 </section>
+</div>
 @endsection
